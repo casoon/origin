@@ -9,7 +9,7 @@ together.
 
 ### Changed
 
-- **Pages:** the project site uses the current shared theme (0.23.1).
+- **Pages:** the project site uses the current shared theme (0.23.2).
 
 ### Fixed
 
