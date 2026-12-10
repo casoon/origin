@@ -4,22 +4,33 @@
 //! adapter constructions — and override any single one where they need something else
 //! (ADR-0004, "convention by default, explicit override when needed").
 
-use crate::{HostConfig, TauriConfirmationService, TauriNotificationService, TauriOpener};
+#[cfg(any(feature = "http", feature = "sqlite", feature = "keychain"))]
+use crate::HostConfig;
+use crate::{TauriConfirmationService, TauriNotificationService, TauriOpener};
+#[cfg(any(feature = "http", feature = "sqlite"))]
 use origin_domain::Result;
+#[cfg(feature = "http")]
 use origin_http::HttpClient;
+#[cfg(feature = "http")]
 use origin_http_reqwest::ReqwestHttpClient;
 use origin_platform::{ConfirmationService, NotificationService, Opener};
+#[cfg(feature = "keychain")]
 use origin_secrets::{CachedSecretStore, FileSecretStore, SecretStore};
+#[cfg(feature = "keychain")]
 use origin_secrets_system::SystemSecretStore;
+#[cfg(feature = "sqlite")]
 use origin_storage::Storage;
+#[cfg(feature = "sqlite")]
 use origin_storage_sqlite::SqliteStorage;
 use std::sync::Arc;
 use tauri::{AppHandle, Runtime};
 
 /// Name of the database file inside the app data directory.
+#[cfg(feature = "sqlite")]
 const DATABASE_FILE: &str = "origin.sqlite3";
 
 /// Name of the development/headless credentials file inside the app data directory.
+#[cfg(feature = "keychain")]
 const CREDENTIALS_FILE: &str = "credentials.json";
 
 /// SQLite storage in the platform's app-data directory.
@@ -31,6 +42,7 @@ const CREDENTIALS_FILE: &str = "credentials.json";
 ///
 /// The file holds cache, read models and settings only — losing it costs a resync,
 /// nothing more (ADR-0008).
+#[cfg(feature = "sqlite")]
 pub fn storage<R: Runtime>(app: &AppHandle<R>, config: &HostConfig) -> Result<Arc<dyn Storage>> {
     let _ = app;
 
@@ -49,6 +61,7 @@ pub fn storage<R: Runtime>(app: &AppHandle<R>, config: &HostConfig) -> Result<Ar
 /// avoid repeated macOS Keychain prompts whenever `cargo` recompiles the debug binary.
 /// Set `ORIGIN_SYSTEM_KEYCHAIN=1` to test against the real OS keychain in debug builds,
 /// or `ORIGIN_FILE_SECRETS=1` to opt into the file store in any build.
+#[cfg(feature = "keychain")]
 pub fn secret_store(config: &HostConfig) -> Arc<dyn SecretStore> {
     let force_system = env_flag("ORIGIN_SYSTEM_KEYCHAIN");
     let force_file = env_flag("ORIGIN_FILE_SECRETS");
@@ -78,6 +91,7 @@ pub fn secret_store(config: &HostConfig) -> Arc<dyn SecretStore> {
     ))))
 }
 
+#[cfg(feature = "keychain")]
 fn env_flag(name: &str) -> bool {
     std::env::var(name)
         .map(|value| matches!(value.as_str(), "1" | "true" | "TRUE" | "yes" | "YES"))
@@ -93,6 +107,7 @@ pub fn notifications<R: Runtime>(app: &AppHandle<R>) -> Arc<dyn NotificationServ
 ///
 /// The user agent identifies the product and version, which several APIs require and
 /// most of them use when they need to contact an integrator about traffic.
+#[cfg(feature = "http")]
 pub fn http_client<R: Runtime>(
     app: &AppHandle<R>,
     config: &HostConfig,

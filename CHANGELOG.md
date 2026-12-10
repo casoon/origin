@@ -9,6 +9,7 @@ together.
 
 ### Added
 
+- **Host:** optional default-on adapter features on `origin-tauri` (`http`, `sqlite`, `keychain`) so local-first apps can opt out of `reqwest`/`rustls`/`aws-lc-sys`, bundled SQLite, or OS keyring when unused.
 - **Host:** `TauriConfirmationService` (`origin_tauri::defaults::confirmation`) showing a native OS confirmation dialog via `tauri-plugin-dialog` for mutating actions (such as `Commit`/`Delete` MCP tools); fails closed on close, timeout, or when no window is open.
 - **Secrets:** `CachedSecretStore` (in-memory read cache for any `SecretStore`) and `FileSecretStore` (`0600` JSON file with atomic writes and in-memory cache) in `origin-secrets`.
 

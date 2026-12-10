@@ -13,7 +13,10 @@ keywords = ["tauri", "desktop", "ipc", "tray"]
 categories = ["gui", "os"]
 
 [features]
-default = []
+default = ["http", "sqlite", "keychain"]
+http = ["dep:origin-http-reqwest"]
+sqlite = ["dep:origin-storage-sqlite"]
+keychain = ["dep:origin-secrets-system"]
 ts = ["dep:ts-rs", "origin-app/ts", "origin-domain/ts", "origin-connector/ts", "origin-sync/ts"]
 
 [dependencies]
@@ -25,15 +28,15 @@ origin-events = { workspace = true }
 origin-http = { workspace = true }
 origin-jobs = { workspace = true }
 origin-sync = { workspace = true }
-origin-http-reqwest = { workspace = true }
+origin-http-reqwest = { workspace = true, optional = true }
 origin-notifications-tauri = { workspace = true }
 tokio = { workspace = true }
 tokio-util = { workspace = true }
 origin-platform = { workspace = true }
 origin-secrets = { workspace = true }
-origin-secrets-system = { workspace = true }
+origin-secrets-system = { workspace = true, optional = true }
 origin-storage = { workspace = true }
-origin-storage-sqlite = { workspace = true }
+origin-storage-sqlite = { workspace = true, optional = true }
 async-trait = { workspace = true }
 serde = { workspace = true }
 time = { workspace = true }
