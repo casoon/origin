@@ -17,7 +17,7 @@ application that demonstrates all of it.
 
 ## Status
 
-Current release: **0.3.1**. The project is still pre-1.0. All `origin-*` crates are on
+Current release: **0.4.0**. The project is still pre-1.0. All `origin-*` crates are on
 crates.io and both frontend packages on npm, released together under one version.
 
 Implemented: the architecture contract, the platform contracts, the Tauri host

@@ -4,7 +4,7 @@ description: "Every published origin-* crate and npm package, grouped by layer, 
 order: 1
 ---
 
-All 29 crates and both npm packages share the workspace version, currently **0.3.1**.
+All 29 crates and both npm packages share the workspace version, currently **0.4.0**.
 Item-level API documentation lives on docs.rs; this page is the map. How the layers depend
 on each other is described in the [architecture overview](../../concepts/overview/).
 

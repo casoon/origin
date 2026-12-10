@@ -8,26 +8,29 @@ together.
 
 ## [Unreleased]
 
-### Added
+## [0.4.0] - 2026-12-10
 
-- **Host:** optional default-on adapter features on `origin-tauri` (`http`, `sqlite`, `keychain`) so local-first apps can opt out of `reqwest`/`rustls`/`aws-lc-sys`, bundled SQLite, or OS keyring when unused.
-- **Host:** `TauriConfirmationService` (`origin_tauri::defaults::confirmation`) showing a native OS confirmation dialog via `tauri-plugin-dialog` for mutating actions (such as `Commit`/`Delete` MCP tools); fails closed on close, timeout, or when no window is open.
-- **Secrets:** `CachedSecretStore` (in-memory read cache for any `SecretStore`) and `FileSecretStore` (`0600` JSON file with atomic writes and in-memory cache) in `origin-secrets`.
-
-### Removed
+### Breaking
 
 - **AI:** removed `origin-ai` (trait-only port with no provider adapter and no active product consumer; will only return if real products establish a shared shape under ADR-0009).
+
+### Added
+
+- **Host:** `TauriConfirmationService` (`origin_tauri::defaults::confirmation`) showing a native OS confirmation dialog via `tauri-plugin-dialog` for mutating actions (such as `Commit`/`Delete` MCP tools); fails closed on close, timeout, or when no window is open.
+- **Host:** optional default-on adapter features on `origin-tauri` (`http`, `sqlite`, `keychain`) so local-first apps can opt out of `reqwest`/`rustls`/`aws-lc-sys`, bundled SQLite, or OS keyring when unused.
+- **Secrets:** `CachedSecretStore` (in-memory read cache for any `SecretStore`) and `FileSecretStore` (`0600` JSON file with atomic writes and in-memory cache) in `origin-secrets`.
+- **Docs:** ADR-0033 (semver policy for platform crates), ADR-0034 (update execution and ownership), reading order and binding rules in `docs/index.md` and the template README, and MCP tool description review conventions in the AI integration guide.
 
 ### Changed
 
 - **Host:** `origin_tauri::defaults::secret_store` wraps `SystemSecretStore` in `CachedSecretStore` in release builds and defaults to `FileSecretStore` in debug builds (overridable via `ORIGIN_SYSTEM_KEYCHAIN=1` / `ORIGIN_FILE_SECRETS=1`), eliminating repeated macOS Keychain prompts on recompiled dev binaries.
-
 - **Publishing:** a `vX.Y.Z` tag publishes the crates to crates.io from a release workflow through Trusted Publishing, after approval in the `crates-io` environment. Details: [Publishing](https://casoon.github.io/origin/docs/lifecycle/publishing/).
 - **Pages:** the project site uses the current shared theme (0.23.2).
 
 ### Fixed
 
-- **Docs:** the README, the [crate reference](https://casoon.github.io/origin/docs/reference/crates/) and the project site state the current release and list `origin-kit`; they still showed 0.2.
+- **Dependencies:** removed unused workspace and crate dependencies across the workspace (#72) and updated `Cargo.lock` to resolve all `cargo audit` advisories while keeping MSRV 1.89.
+- **Docs:** the README, the [crate reference](https://casoon.github.io/origin/docs/reference/crates/) and the project site state the current release and list `origin-kit`.
 
 ## [0.3.1] - 2026-11-09
 
@@ -171,7 +174,8 @@ together.
   and validates the architecture rules. Details:
   [App manifest](https://casoon.github.io/origin/docs/concepts/manifest/).
 
-[Unreleased]: https://github.com/casoon/origin/compare/v0.3.1...HEAD
+[Unreleased]: https://github.com/casoon/origin/compare/v0.4.0...HEAD
+[0.4.0]: https://github.com/casoon/origin/compare/v0.3.1...v0.4.0
 [0.3.1]: https://github.com/casoon/origin/compare/v0.3.0...v0.3.1
 [0.3.0]: https://github.com/casoon/origin/compare/v0.2.1...v0.3.0
 [0.2.1]: https://github.com/casoon/origin/compare/v0.2.0...v0.2.1
