@@ -19,6 +19,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7.0.1
+        with:
+          fetch-depth: 0
 
       # The site shows committed files that CI already keeps current (`cargo xtask
       # generate --check`, `cargo test`), so no Rust build is needed here.
