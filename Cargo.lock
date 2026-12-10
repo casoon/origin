@@ -3249,6 +3249,7 @@ dependencies = [
  "origin-domain",
  "origin-secrets",
  "serde",
+ "serde_json",
  "tokio",
 ]
 

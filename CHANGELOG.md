@@ -7,11 +7,17 @@ together.
 
 ## [Unreleased]
 
+### Added
+
+- **Secrets:** `CachedSecretStore` (in-memory read cache for any `SecretStore`) and `FileSecretStore` (`0600` JSON file with atomic writes and in-memory cache) in `origin-secrets`.
+
 ### Removed
 
 - **AI:** removed `origin-ai` (trait-only port with no provider adapter and no active product consumer; will only return if real products establish a shared shape under ADR-0009).
 
 ### Changed
+
+- **Host:** `origin_tauri::defaults::secret_store` wraps `SystemSecretStore` in `CachedSecretStore` in release builds and defaults to `FileSecretStore` in debug builds (overridable via `ORIGIN_SYSTEM_KEYCHAIN=1` / `ORIGIN_FILE_SECRETS=1`), eliminating repeated macOS Keychain prompts on recompiled dev binaries.
 
 - **Publishing:** a `vX.Y.Z` tag publishes the crates to crates.io from a release workflow through Trusted Publishing, after approval in the `crates-io` environment. Details: [Publishing](https://casoon.github.io/origin/docs/lifecycle/publishing/).
 - **Pages:** the project site uses the current shared theme (0.23.2).

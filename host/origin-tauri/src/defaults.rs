@@ -9,7 +9,7 @@ use origin_domain::Result;
 use origin_http::HttpClient;
 use origin_http_reqwest::ReqwestHttpClient;
 use origin_platform::{NotificationService, Opener};
-use origin_secrets::SecretStore;
+use origin_secrets::{CachedSecretStore, FileSecretStore, SecretStore};
 use origin_secrets_system::SystemSecretStore;
 use origin_storage::Storage;
 use origin_storage_sqlite::SqliteStorage;
@@ -18,6 +18,9 @@ use tauri::{AppHandle, Runtime};
 
 /// Name of the database file inside the app data directory.
 const DATABASE_FILE: &str = "origin.sqlite3";
+
+/// Name of the development/headless credentials file inside the app data directory.
+const CREDENTIALS_FILE: &str = "credentials.json";
 
 /// SQLite storage in the platform's app-data directory.
 ///
@@ -37,9 +40,48 @@ pub fn storage<R: Runtime>(app: &AppHandle<R>, config: &HostConfig) -> Result<Ar
     Ok(Arc::new(SqliteStorage::open(path)?))
 }
 
-/// Credentials in the operating system credential store, scoped to this product.
+/// Credentials scoped to this product.
+///
+/// Release builds use the operating system credential store wrapped in
+/// [`CachedSecretStore`] so periodic sync loops do not repeatedly hit the OS keychain.
+///
+/// Debug builds default to [`FileSecretStore`] (`0600` in the app data directory) to
+/// avoid repeated macOS Keychain prompts whenever `cargo` recompiles the debug binary.
+/// Set `ORIGIN_SYSTEM_KEYCHAIN=1` to test against the real OS keychain in debug builds,
+/// or `ORIGIN_FILE_SECRETS=1` to opt into the file store in any build.
 pub fn secret_store(config: &HostConfig) -> Arc<dyn SecretStore> {
-    Arc::new(SystemSecretStore::new(config.app_id.clone()))
+    let force_system = env_flag("ORIGIN_SYSTEM_KEYCHAIN");
+    let force_file = env_flag("ORIGIN_FILE_SECRETS");
+
+    if force_file || (cfg!(debug_assertions) && !force_system) {
+        match origin_platform::paths::data_dir(&config.app_id) {
+            Ok(dir) => {
+                let path = dir.join(CREDENTIALS_FILE);
+                tracing::debug!(
+                    path = %path.display(),
+                    "using file-backed secret store"
+                );
+                return Arc::new(FileSecretStore::new(path));
+            }
+            Err(error) => {
+                tracing::warn!(
+                    %error,
+                    "cannot resolve app data dir for file secret store; falling back to system keychain"
+                );
+            }
+        }
+    }
+
+    tracing::debug!(app_id = %config.app_id, "using cached system secret store");
+    Arc::new(CachedSecretStore::new(Arc::new(SystemSecretStore::new(
+        config.app_id.clone(),
+    ))))
+}
+
+fn env_flag(name: &str) -> bool {
+    std::env::var(name)
+        .map(|value| matches!(value.as_str(), "1" | "true" | "TRUE" | "yes" | "YES"))
+        .unwrap_or(false)
 }
 
 /// Native notifications.
