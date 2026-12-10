@@ -9,6 +9,7 @@ export default defineConfig({
   integrations: [
     casoonPages({
       name: 'origin',
+      casoon: { path: '/plattform-apps/richclients-tauri/', label: 'Desktop-Apps mit Tauri' },
       description:
         'A reference architecture and starter system for modular desktop applications built with Rust and Tauri.',
       tagline: 'Modular Rust and Tauri desktop apps',
