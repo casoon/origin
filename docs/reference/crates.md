@@ -4,7 +4,7 @@ description: "Every published origin-* crate and npm package, grouped by layer, 
 order: 1
 ---
 
-All 30 crates and both npm packages share the workspace version, currently **0.3.1**.
+All 29 crates and both npm packages share the workspace version, currently **0.3.1**.
 Item-level API documentation lives on docs.rs; this page is the map. How the layers depend
 on each other is described in the [architecture overview](../../concepts/overview/).
 
@@ -30,7 +30,6 @@ on each other is described in the [architecture overview](../../concepts/overvie
 | `origin-sync` | The Origin sync engine: scheduling, backoff, offline handling and sync state. Knows no external service. | [crates.io](https://crates.io/crates/origin-sync) · [docs.rs](https://docs.rs/origin-sync) |
 | `origin-jobs` | Background jobs for Origin: progress, cancellation and a uniform lifecycle. | [crates.io](https://crates.io/crates/origin-jobs) · [docs.rs](https://docs.rs/origin-jobs) |
 | `origin-mcp-core` | The MCP boundary: which of an application's operations an external AI may invoke, and under which permission. | [crates.io](https://crates.io/crates/origin-mcp-core) · [docs.rs](https://docs.rs/origin-mcp-core) |
-| `origin-ai` | The AI port for Origin: inference the application performs itself, behind a swappable adapter. | [crates.io](https://crates.io/crates/origin-ai) · [docs.rs](https://docs.rs/origin-ai) |
 | `origin-telemetry` | Tracing setup and logging conventions for Origin. | [crates.io](https://crates.io/crates/origin-telemetry) · [docs.rs](https://docs.rs/origin-telemetry) |
 | `origin-app` | Composition root machinery for Origin applications: ApplicationBuilder, modules, service registry. | [crates.io](https://crates.io/crates/origin-app) · [docs.rs](https://docs.rs/origin-app) |
 

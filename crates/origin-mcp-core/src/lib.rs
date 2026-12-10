@@ -1,7 +1,7 @@
 //! The MCP boundary (ADR-0027).
 //!
 //! MCP makes an application **controllable by an external AI**. It is not an inference
-//! API — for inference the application performs itself, see `origin-ai`.
+//! API for the application itself (ADR-0027).
 //!
 //! ```text
 //!   the user's own AI  ──MCP──▶  this application  ──▶  application services

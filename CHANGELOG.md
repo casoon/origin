@@ -7,6 +7,10 @@ together.
 
 ## [Unreleased]
 
+### Removed
+
+- **AI:** removed `origin-ai` (trait-only port with no provider adapter and no active product consumer; will only return if real products establish a shared shape under ADR-0009).
+
 ### Changed
 
 - **Publishing:** a `vX.Y.Z` tag publishes the crates to crates.io from a release workflow through Trusted Publishing, after approval in the `crates-io` environment. Details: [Publishing](https://casoon.github.io/origin/docs/lifecycle/publishing/).

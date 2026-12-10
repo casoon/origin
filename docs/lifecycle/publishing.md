@@ -15,11 +15,11 @@ short-lived token from crates.io Trusted Publishing (each crate has to list the 
 `casoon/origin`, workflow `release.yml` and environment `crates-io` on crates.io). The same
 script can still be run by hand with `cargo login`.
 
-## Why these 30, in this order
+## Why these 29, in this order
 
 Every workspace crate is published except the demo and the repository's own `xtask`
 binary. The first 21 are what the template's own dependencies pull in, transitively;
-`origin-kit` is the tool that writes a project in the first place; the last 8 (`origin-ai`, `origin-mcp-core`, `origin-auth-loopback`, `origin-mcp-stdio`,
+`origin-kit` is the tool that writes a project in the first place; the last 7 (`origin-mcp-core`, `origin-auth-loopback`, `origin-mcp-stdio`,
 `origin-mcp-http`, `origin-process-std`, `origin-workspace-fs`, `origin-workspace-watch`)
 are optional crates a product adds when it needs them.
 
@@ -41,7 +41,7 @@ origin-app
 origin-tauri
 origin-xtask
 origin-kit
-origin-ai, origin-mcp-core, origin-auth-loopback, origin-process-std,
+origin-mcp-core, origin-auth-loopback, origin-process-std,
   origin-workspace-fs, origin-workspace-watch
 origin-mcp-stdio, origin-mcp-http
 ```
@@ -57,7 +57,7 @@ order, so a partial run is easy to reason about.)
 - Crate name availability: run `scripts/publish-crates.sh --check-names` before the
   first real publish (needs network access to crates.io; degrades to "could not check"
   per name rather than failing if that access is unavailable).
-- All 30 crates share the workspace version; the script publishes that version.
+- All 29 crates share the workspace version; the script publishes that version.
 - On a minor release, `origin_xtask::CURRENT_VERSION` (`migrations::CURRENT`) moves to the
   same minor first: `origin new` writes it into the project's `app.toml` and into the
   dependency ranges, so a stale value scaffolds projects against the previous minor. The

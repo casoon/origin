@@ -33,7 +33,7 @@ TAURI HOST             host/origin-tauri, adapters/origin-*-tauri
 | Folder | Crates | Role |
 | --- | --- | --- |
 | `crates/` | `origin-domain`, `origin-platform` | error model, domain primitives and the OS contracts (ports) |
-| `crates/` | `origin-events`, `origin-secrets`, `origin-settings`, `origin-storage`, `origin-http`, `origin-auth`, `origin-accounts`, `origin-connector`, `origin-sync`, `origin-jobs`, `origin-mcp-core`, `origin-ai`, `origin-telemetry` | platform mechanisms, each behind a trait |
+| `crates/` | `origin-events`, `origin-secrets`, `origin-settings`, `origin-storage`, `origin-http`, `origin-auth`, `origin-accounts`, `origin-connector`, `origin-sync`, `origin-jobs`, `origin-mcp-core`, `origin-telemetry` | platform mechanisms, each behind a trait |
 | `crates/` | `origin-app` | `ApplicationBuilder`, modules, service registry |
 | `crates/` | `origin-manifest`, `origin-xtask` | `app.toml`, code generation, architecture checks |
 | `adapters/` | `origin-storage-sqlite`, `origin-secrets-system`, `origin-http-reqwest`, `origin-auth-loopback`, `origin-mcp-stdio`, `origin-mcp-http`, `origin-process-std`, `origin-workspace-fs`, `origin-workspace-watch`, `origin-notifications-tauri` | concrete implementations of the contracts |

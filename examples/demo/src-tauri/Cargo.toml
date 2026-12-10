@@ -16,7 +16,6 @@ tauri-build = { workspace = true }
 
 [dependencies]
 async-trait = { workspace = true }
-origin-ai = { workspace = true }
 origin-app = { workspace = true }
 origin-connector = { workspace = true }
 origin-domain = { workspace = true, features = ["ts"] }

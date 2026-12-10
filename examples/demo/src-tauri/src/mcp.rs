@@ -6,7 +6,6 @@
 
 use crate::pulse::PulseService;
 use async_trait::async_trait;
-use origin_ai::AiService;
 use origin_app::Application;
 use origin_domain::{AppError, Result};
 use origin_mcp_core::{AiPermission, AiPermissions, McpServer, Tool, ToolDescriptor, ToolOutput};
@@ -186,11 +185,3 @@ impl Tool for SetThresholdTool {
         )))
     }
 }
-
-/// The demo performs no inference of its own; this documents where it would go.
-///
-/// It is a separate port on purpose: MCP lets someone else's AI drive the application,
-/// while this would let the application call a model. Conflating them is the mistake
-/// ADR-0027 exists to prevent.
-#[allow(dead_code)]
-fn summariser(_ai: Arc<dyn AiService>) {}

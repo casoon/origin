@@ -14,7 +14,6 @@ members = [
     "crates/origin-jobs",
     "crates/origin-sync",
     "crates/origin-manifest",
-    "crates/origin-ai",
     "crates/origin-mcp-core",
     "crates/origin-xtask",
     "crates/origin-kit",
@@ -59,7 +58,6 @@ origin-accounts = { path = "crates/origin-accounts", version = "0.3.1" }
 origin-jobs = { path = "crates/origin-jobs", version = "0.3.1" }
 origin-sync = { path = "crates/origin-sync", version = "0.3.1" }
 origin-manifest = { path = "crates/origin-manifest", version = "0.3.1" }
-origin-ai = { path = "crates/origin-ai", version = "0.3.1" }
 origin-mcp-core = { path = "crates/origin-mcp-core", version = "0.3.1" }
 origin-xtask = { path = "crates/origin-xtask", version = "0.3.1" }
 origin-telemetry = { path = "crates/origin-telemetry", version = "0.3.1" }

@@ -86,7 +86,6 @@ crates/            platform crates — never depend on Tauri, never know a produ
   origin-sync        sync engine: policies, backoff, offline, health
   origin-jobs        background jobs: progress, cancellation
   origin-mcp-core    the MCP boundary: tools an external AI may invoke
-  origin-ai          inference the application performs itself
   origin-manifest    app.toml: what a product is, plus the security profiles
   origin-xtask       the maintenance tasks, as a library
   origin-kit         the `origin` command; `templates/` holds the project
