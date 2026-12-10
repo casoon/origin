@@ -1,5 +1,4 @@
 ---
-import { readFile } from 'node:fs/promises';
 import {
   Badge,
   Badges,
@@ -15,38 +14,24 @@ import {
 } from '@casoon/pages-theme/components';
 import Base from '@casoon/pages-theme/layouts/Base.astro';
 import config from 'virtual:casoon-pages/config';
-import { parseChangelog } from '@casoon/pages-theme/lib/changelog';
 import { url } from '@casoon/pages-theme/url';
 // Animated SVG built with castwright from site/captures/new-app.terminal.yaml.
 import newAppSvg from '../../captures/new-app.svg?url';
 import Diagram from '../components/Diagram.astro';
+import { counts, install, latestRelease, quickstart } from '../start-page';
 
-const quickstart = `git clone https://github.com/casoon/origin
-cd origin
-pnpm install
-cargo xtask demo`;
-
-// Skip "Unreleased": it has no version to show as "New in v…" yet.
-const latestRelease = config.changelog
-  ? parseChangelog(await readFile(config.changelog, 'utf8')).find(
-      (r) => r.version.toLowerCase() !== 'unreleased'
-    )
-  : undefined;
+const alternates = [
+  { lang: 'en' as const, href: url() },
+  { lang: 'de' as const, href: url('de/') },
+];
 ---
 
-<Base>
+<Base lang="en" alternates={alternates}>
   <Hero
-    title="Desktop apps that stop reinventing the platform."
+    title="Shared platform crates for Rust and Tauri desktop apps."
     lead="Origin is a starting point for desktop applications in Rust and Tauri. Sign-in, storage, sync, background jobs, notifications, permissions and the project structure are already there, tested and shared, so a new product starts with its own features instead of the plumbing."
   >
-    <Install
-      commands={[
-        { label: 'origin', command: 'cargo install origin-kit' },
-        { label: 'git', command: 'git clone https://github.com/casoon/origin' },
-        { label: 'cargo', command: 'cargo add origin-app origin-tauri' },
-        { label: 'pnpm', command: 'pnpm add @casoon/origin-client @casoon/origin-ui' },
-      ]}
-    />
+    <Install commands={install} />
     <Badges>
       <Badge>MIT</Badge>
       <Badge>v{config.version}</Badge>
@@ -83,10 +68,10 @@ const latestRelease = config.changelog
 
   <Facts
     items={[
-      { value: '30', label: `crates on crates.io, all at ${config.version}` },
-      { value: '15', label: 'binding rules in ARCHITECTURE.md' },
-      { value: '32', label: 'architecture decision records' },
-      { value: '4', label: 'named security profiles instead of permission lists' },
+      { value: String(counts.crates), label: `crates on crates.io, all at ${config.version}` },
+      { value: String(counts.rules), label: 'binding rules in ARCHITECTURE.md' },
+      { value: String(counts.adrs), label: 'architecture decision records' },
+      { value: String(counts.profiles), label: 'named security profiles instead of permission lists' },
     ]}
   />
 

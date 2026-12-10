@@ -1,0 +1,220 @@
+---
+// German start page. Docs, showcase and changelog stay English; this page links to them.
+import {
+  Badge,
+  Badges,
+  Button,
+  CodeBlock,
+  Facts,
+  Faq,
+  Features,
+  Hero,
+  Install,
+  Quickstart,
+  ReleaseHighlights,
+} from '@casoon/pages-theme/components';
+import Base from '@casoon/pages-theme/layouts/Base.astro';
+import config from 'virtual:casoon-pages/config';
+import { url } from '@casoon/pages-theme/url';
+import newAppSvg from '../../../captures/new-app.svg?url';
+import Diagram from '../../components/Diagram.astro';
+import { counts, install, latestRelease, quickstart } from '../../start-page';
+
+const alternates = [
+  { lang: 'en' as const, href: url() },
+  { lang: 'de' as const, href: url('de/') },
+];
+---
+
+<Base
+  lang="de"
+  alternates={alternates}
+  description="Referenzarchitektur und Startsystem für modulare Desktop-Anwendungen mit Rust und Tauri."
+>
+  <Hero
+    lang="de"
+    title="Gemeinsame Crates für Desktop-Apps mit Rust und Tauri."
+    lead="Origin ist ein Ausgangspunkt für Desktop-Anwendungen mit Rust und Tauri. Anmeldung, Speicher, Synchronisation, Hintergrundjobs, Benachrichtigungen, Berechtigungen und die Projektstruktur sind vorhanden, getestet und geteilt, sodass ein neues Produkt mit den eigenen Funktionen beginnt statt mit der Infrastruktur."
+  >
+    <Install commands={install} label="Installation" />
+    <Badges>
+      <Badge>MIT</Badge>
+      <Badge>v{config.version}</Badge>
+      <Badge>Rust 1.89+</Badge>
+      <Badge>Tauri 2</Badge>
+    </Badges>
+    <img
+      slot="output"
+      class="terminal-demo"
+      src={newAppSvg}
+      width="561.6"
+      height="278"
+      alt="Terminal: origin new my-app --into .. meldet 'generated files for app.toml' und 'created ../my-app', danach die nächsten Schritte cd ../my-app, pnpm install und cargo tauri dev sowie den Hinweis, vor der Auslieferung die Platzhalter-Icons in src-tauri/icons zu ersetzen."
+    />
+  </Hero>
+
+  <Features
+    heading="Für wen"
+    items={[
+      {
+        title: 'Teams mit mehr als einer Desktop-App',
+        body: 'Jedes Produkt braucht dieselbe Anmeldung, dieselben Einstellungen, denselben Speicher und dieselben Benachrichtigungen. Origin hält sie in geteilten Crates, sodass eine Korrektur in jeder App ankommt, statt viermal kopiert zu werden.',
+      },
+      {
+        title: 'Entwickler, die ein Tauri-Projekt beginnen',
+        body: 'origin new erzeugt ein Projekt, das Logging, Fehlerbehandlung, Einstellungen, Zugangsdaten, ein Sicherheitsprofil und CI bereits enthält und vom ersten Tag an die eigenen Prüfungen besteht.',
+      },
+      {
+        title: 'Wer die App ohne Desktop testen will',
+        body: 'Die Funktionen sind reines Rust, das Tauri nicht kennt. Die ganze Anwendung läuft in einem Unit-Test, mit simulierter Zeit und aufgezeichneten Benachrichtigungen.',
+      },
+    ]}
+  />
+
+  <Facts
+    items={[
+      { value: String(counts.crates), label: `Crates auf crates.io, alle in ${config.version}` },
+      { value: String(counts.rules), label: 'verbindliche Regeln in ARCHITECTURE.md' },
+      { value: String(counts.adrs), label: 'Architekturentscheidungen (ADRs)' },
+      { value: String(counts.profiles), label: 'benannte Sicherheitsprofile statt Berechtigungslisten' },
+    ]}
+  />
+
+  <Features
+    heading="Was enthalten ist"
+    items={[
+      {
+        title: 'Minimale Rechte, vom Build geprüft',
+        body: 'Jedes Fenster bekommt ein benanntes Sicherheitsprofil, und der Build bricht bei einer pauschalen Dateisystem- oder Shell-Freigabe ab.',
+      },
+      {
+        title: 'Anmeldung und Synchronisation',
+        body: 'OAuth mit mehreren Konten je Dienst und eine Sync-Engine, die Wiederholungen, Backoff und Offline-Phasen übernimmt.',
+      },
+      {
+        title: 'Rust und Frontend laufen nicht auseinander',
+        body: 'Berechtigungsdateien und die Typen, die die Oberfläche erhält, werden aus einer Quelle erzeugt. Eine Umbenennung scheitert in der CI, nicht beim Nutzer.',
+      },
+      {
+        title: 'Eigener KI-Client über MCP',
+        body: 'Über MCP kann der KI-Client, den der Nutzer ohnehin hat, die App lesen und Änderungen vorschlagen, mit einer eigenen Berechtigungsstufe.',
+      },
+    ]}
+  />
+
+  <section class="how" aria-labelledby="how-heading">
+    <h2 id="how-heading">Aufbau</h2>
+    <div class="text">
+      <p>
+        Tauri ist nur der Host. Die Anwendung besteht aus Rust-Modulen, die in einer Funktion
+        zusammengesetzt werden, dem Composition Root. Das Desktop-Fenster, ein KI-Client und die
+        Tests steuern dieselbe Anwendung.
+      </p>
+      <p>
+        Darunter stellen die Origin-Crates Anmeldung, Synchronisation, Jobs und Speicher über
+        kleine Traits bereit. Adapter füllen diese Traits mit SQLite, dem System-Schlüsselbund
+        und nativen Benachrichtigungen; jeder lässt sich austauschen, ohne die Funktionen
+        anzufassen.
+      </p>
+    </div>
+    <Diagram name="how-it-works" format="svg" narrow={{ width: 560, height: 820 }} />
+    <div class="links">
+      <Button href={url('docs/concepts/overview/')} variant="secondary">Architektur-Überblick (englisch)</Button>
+      <Button href={url('docs/concepts/manifest/')} variant="secondary">Manifest und erzeugte Dateien (englisch)</Button>
+      <Button href={url('docs/guides/authentication/')} variant="quiet">Authentifizierung (englisch) →</Button>
+    </div>
+  </section>
+
+  <Quickstart
+    lang="de"
+    lead="Die Referenzanwendung starten: eine Tray-App mit Hintergrundschleife, zwischengespeicherten Messwerten, typisierten Events, nativen Benachrichtigungen und einem Svelte-5-Frontend."
+    steps={[
+      'Rust 1.89+, Node 22+, pnpm 10+ und die Tauri-CLI installieren.',
+      'Das Repository klonen und pnpm install ausführen.',
+      'Die Demo mit cargo xtask demo starten und danach ihren Composition Root lesen.',
+    ]}
+  >
+    <CodeBlock code={quickstart} lang="shell" title="terminal" label="Shell" />
+  </Quickstart>
+
+  {latestRelease && <ReleaseHighlights release={latestRelease} lang="de" />}
+
+  <Faq
+    lang="de"
+    items={[
+      {
+        q: 'Ist Origin ein Framework, das Tauri ersetzt?',
+        a: 'Nein. Tauri bleibt der Desktop-Host; Origin besteht aus Architekturregeln, wiederverwendbaren Plattform-Crates und Sicherheitskonventionen darauf, dazu eine Referenzanwendung, die zeigt, wie sie zusammenpassen.',
+      },
+      {
+        q: 'Lässt sich die Anwendung testen, ohne die Desktop-App zu starten?',
+        a: 'Ja. Domänencode hängt nie von einem AppHandle ab, nur von Traits. Mit ApplicationBuilder::in_memory() läuft die ganze Anwendung in einem Unit-Test, mit simulierter Uhr und einem aufzeichnenden Benachrichtigungsdienst.',
+      },
+      {
+        q: 'Wie arbeitet ein KI-Client mit einer Origin-App?',
+        a: 'Über MCP, per stdio oder authentifiziertem Loopback-HTTP, mit einer eigenen Berechtigungsstufe, die standardmäßig nur lesen und vorschlagen darf. Aufrufe, die übernehmen oder löschen, brauchen eine ausdrückliche Freigabe und eine Bestätigung durch einen Menschen.',
+      },
+      {
+        q: 'Muss ich alle Origin-Crates übernehmen?',
+        a: 'Nein. Sie sind einzeln veröffentlicht und so geschnitten, dass sie keinen gemeinsamen Kontext brauchen. Eines unserer eigenen Produkte nutzt nur origin-domain, origin-app, origin-secrets, origin-secrets-system und origin-manifest und verzichtet auf origin-tauri.',
+      },
+      {
+        q: 'Wie wird durchgesetzt, dass Domänencode Tauri nicht kennt?',
+        a: 'Mit cargo xtask validate, das auch in der CI läuft. Es prüft die Abhängigkeitsrichtung zwischen crates/, adapters/, host/ und examples/, lehnt pauschale fs- und shell-Freigaben ab und schlägt fehl, wenn das Frontend Tauri außerhalb von @casoon/origin-client importiert oder einen Befehl aufruft, den es in Rust nicht gibt.',
+      },
+      {
+        q: 'Was passiert, wenn eine neue Origin-Version erscheint?',
+        a: 'Das Projekt hält in app.toml fest, welcher Version es folgt. cargo xtask update führt die Migrationen bis zur aktuellen Version aus, erzeugt die Dateien neu, die Origin gehören, und gibt eine Checkliste für alles aus, was eine menschliche Entscheidung braucht. Details in der Doku unter Lifecycle, Updating a project (englisch).',
+      },
+      {
+        q: 'Wie passen Frontend und Rust-Kern zusammen?',
+        a: '@casoon/origin-client ist das einzige Paket, das mit Tauri-IPC spricht. Die TypeScript-Typen für die Plattform-IPC und für die Befehlsergebnisse eines Produkts werden aus den Rust-Definitionen erzeugt, sodass eine Umbenennung in Rust in der CI scheitert, statt zur Laufzeit als undefined aufzutauchen. Details in der Doku unter Concepts, The manifest (englisch).',
+      },
+      {
+        q: 'Darf ich von einer Empfehlung abweichen?',
+        a: 'Ja, aber nicht stillschweigend: entweder unter [origin.overrides] in app.toml oder als ADR in adr/. Eine Migration überspringt, was dort steht, statt es zu überschreiben.',
+      },
+      {
+        q: 'Ist Origin bereit für den Produktiveinsatz?',
+        a: 'Origin ist vor 1.0, ein Minor-Release kann die öffentliche API also noch ändern. Architekturvertrag, Plattformverträge, OAuth, Sync-Engine und Referenzanwendung sind umgesetzt; die signierte Release-Pipeline existiert, wurde aber noch nicht durchgängig für ein echtes Produkt genutzt. Origin ist für den Desktop, nicht für Web oder Mobil.',
+      },
+    ]}
+  />
+</Base>
+
+<style>
+  .terminal-demo {
+    display: block;
+    width: 100%;
+    max-width: 720px;
+    height: auto;
+    margin: 0 auto;
+  }
+  .how {
+    max-width: var(--max);
+    margin: 0 auto;
+    padding: 0 24px 96px;
+  }
+  h2 {
+    margin: 0 0 14px;
+    color: var(--heading);
+    font-size: 30px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+  .text {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr));
+    gap: 0 48px;
+  }
+  .text p {
+    margin: 0 0 16px;
+    font-size: 15.5px;
+  }
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+  }
+</style>

@@ -12,7 +12,7 @@ together.
 
 - **Pages:** the project site uses the current shared theme (0.27.0).
 - **Pages:** the footer links the matching CASOON service page.
-
+- **Pages:** the start page has a German version under `/de/`, and its counts of crates, rules, ADRs and security profiles are read from the repository at build time.
 
 ## [0.4.0] - 2026-12-10
 
