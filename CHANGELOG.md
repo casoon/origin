@@ -9,7 +9,12 @@ together.
 
 ### Changed
 
+<<<<<<< Updated upstream
 - **Pages:** the project site uses the current shared theme (0.23.2).
+=======
+- **Publishing:** a `vX.Y.Z` tag publishes the crates to crates.io from a release workflow through Trusted Publishing, after approval in the `crates-io` environment. Details: [Publishing](https://casoon.github.io/origin/docs/lifecycle/publishing/).
+- **Pages:** the project site uses the current shared theme (0.19.0).
+>>>>>>> Stashed changes
 
 ### Fixed
 

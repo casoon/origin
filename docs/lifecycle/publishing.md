@@ -8,8 +8,12 @@ Products scaffolded with `origin new` depend on the `origin-*` crates by registr
 version, not by path (see ADR-0026 and `crates/origin-kit/src/scaffold.rs`). Pass
 `--local` only when a generated product should use the current Origin checkout.
 
-This document is the checklist for the real thing. Publishing itself is a manual,
-deliberate act (`scripts/publish-crates.sh --execute`); nothing here runs on its own.
+This document is the checklist for the real thing. Publishing itself is a deliberate act:
+pushing a `vX.Y.Z` tag starts `.github/workflows/release.yml`, which waits for approval in
+the `crates-io` environment and then runs `scripts/publish-crates.sh --execute` with a
+short-lived token from crates.io Trusted Publishing (each crate has to list the repository
+`casoon/origin`, workflow `release.yml` and environment `crates-io` on crates.io). The same
+script can still be run by hand with `cargo login`.
 
 ## Why these 30, in this order
 

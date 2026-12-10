@@ -1,0 +1,47 @@
+name: Release
+
+# Tag-triggered only — never part of the PR path. A `vX.Y.Z` tag publishes the
+# origin-* crates to crates.io in dependency order through crates.io Trusted
+# Publishing (no stored token). The job waits for approval in the `crates-io`
+# environment first. The order and the skip-if-already-published logic live in
+# scripts/publish-crates.sh (docs/lifecycle/publishing.md); the frontend packages on
+# npm are published separately.
+on:
+  push:
+    tags:
+      - "v*.*.*"
+
+jobs:
+  crates:
+    name: Publish crates
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    environment: crates-io
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Tag matches the workspace version
+        run: |
+          v=$(cargo metadata --no-deps --format-version 1 | jq -r '.packages[] | select(.name=="origin-domain") | .version')
+          test "${GITHUB_REF_NAME#v}" = "$v"
+
+      # origin-tauri and origin-notifications-tauri are published; their verify
+      # build needs the webkit/gtk headers.
+      - name: Install Tauri system dependencies
+        uses: ./.github/actions/tauri-system-deps
+
+      - uses: dtolnay/rust-toolchain@4360b52568e2003a75bf9bc1d59f33a8e3fc893c # stable
+
+      - name: Metadata check (publishes nothing)
+        run: scripts/publish-crates.sh
+
+      - uses: rust-lang/crates-io-auth-action@3268eb413133e2960fa4ae0e963ca76380c54cd9 # v1.0.6
+        id: auth
+
+      - name: Publish in dependency order
+        env:
+          CARGO_REGISTRY_TOKEN: ${{ steps.auth.outputs.token }}
+        run: scripts/publish-crates.sh --execute
