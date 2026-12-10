@@ -9,6 +9,22 @@ application must depend on. It is a set of architecture rules, reusable platform
 security conventions and build processes, plus a reference application that demonstrates
 all of it. The central rule: **domain code does not know Tauri exists.**
 
+## Reading order and what is binding
+
+Only two things are binding: [`ARCHITECTURE.md`](https://github.com/casoon/origin/blob/main/ARCHITECTURE.md)
+(about 70 lines) and what `cargo xtask validate` enforces. Everything else is explanation
+or background — read the [ADRs](https://github.com/casoon/origin/tree/main/adr) when you
+want to know *why* a rule exists, not up front.
+
+If you are new to Origin, read in this order:
+
+1. [Installation](getting-started/installation/) and [Quickstart](getting-started/quickstart/) — get a project running.
+2. [Architecture overview](concepts/overview/) — the layers and where code lives.
+3. [The manifest](concepts/manifest/) and [Security](concepts/security/) — `app.toml` and security profiles.
+4. [Creating a module](guides/creating-a-module/) — build your first feature area.
+
+Everything else (auth, sync, AI/MCP, publishing, ADRs) can wait until your product needs it.
+
 ## Getting started
 
 | Page | Purpose |

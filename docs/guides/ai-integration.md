@@ -86,6 +86,26 @@ belongs in review like any other interface.
 
 Arguments come from a model. They are input, not a contract — validate them.
 
+### Reviewing tool descriptions
+
+Treat every change to a tool's `description` like a breaking API review — at the
+`Commit` and `Delete` levels (ADR-0029), a misleading description is a security bug.
+
+Every tool description **must state**:
+
+- **Effect and scope:** what the tool reads, proposes, changes, or deletes.
+- **What it does not do:** for `Propose` tools, explicitly state that nothing is written
+  until a human confirms; for `Read` tools, that there are no side effects.
+- **Preconditions and units:** when another tool should be called first, and what units
+  or formats arguments expect (e.g. percentages, ISO dates, IDs).
+
+A tool description **must not contain**:
+
+- Instructions aimed at steering the model's general behaviour or overriding user intent.
+- Undisclosed side effects (network writes, file mutations, or irreversible deletes not
+  spelled out in the text).
+- Vague verbs ("manage", "handle", "process") that hide whether data is read or mutated.
+
 ## Permissions
 
 The caller is a model acting on content it read somewhere, and that content may be

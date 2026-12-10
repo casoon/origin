@@ -69,12 +69,22 @@ cargo xtask ci               # everything CI runs
 
 ## Where to go next
 
-- [docs/getting-started.md](docs/getting-started.md) — the tour, in reading order
-- [docs/adding-a-feature.md](docs/adding-a-feature.md) — module, command, client, test
-- [docs/security.md](docs/security.md) — capabilities, secrets, what not to grant
-- [docs/releasing.md](docs/releasing.md) — signing, notarisation, updates
-- [docs/updating-origin.md](docs/updating-origin.md) — staying current
-- [ARCHITECTURE.md](ARCHITECTURE.md) — the rules this project is held to
+Only [ARCHITECTURE.md](ARCHITECTURE.md) and what `cargo xtask validate` checks are
+binding — everything else is reference and can wait until you need it. Recommended
+reading order:
+
+1. [ARCHITECTURE.md](ARCHITECTURE.md) — the binding rules (~70 lines)
+2. [docs/getting-started.md](docs/getting-started.md) — the tour of this layout
+3. [docs/adding-a-feature.md](docs/adding-a-feature.md) — module, command, client, test
+4. [docs/security.md](docs/security.md) — capabilities, secrets, what not to grant
+
+Read later when needed: [docs/updating-origin.md](docs/updating-origin.md) (staying
+current), [docs/releasing.md](docs/releasing.md) (signing and notarisation), and the
+[Origin ADRs](https://github.com/casoon/origin/tree/main/adr) when you want the reason
+behind a rule.
+
+If you expose MCP tools, review every tool description like public API — see the
+[AI integration guide](https://casoon.github.io/origin/docs/guides/ai-integration/#reviewing-tool-descriptions).
 
 ## Before you ship
 
