@@ -9,6 +9,7 @@ together.
 
 ### Added
 
+- **Host:** `TauriConfirmationService` (`origin_tauri::defaults::confirmation`) showing a native OS confirmation dialog via `tauri-plugin-dialog` for mutating actions (such as `Commit`/`Delete` MCP tools); fails closed on close, timeout, or when no window is open.
 - **Secrets:** `CachedSecretStore` (in-memory read cache for any `SecretStore`) and `FileSecretStore` (`0600` JSON file with atomic writes and in-memory cache) in `origin-secrets`.
 
 ### Removed

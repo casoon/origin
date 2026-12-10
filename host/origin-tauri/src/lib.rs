@@ -24,6 +24,7 @@
 mod bridge;
 pub mod commands;
 mod config;
+mod confirmation;
 pub mod defaults;
 mod opener;
 mod state;
@@ -31,6 +32,7 @@ mod tray;
 
 pub use commands::CommandError;
 pub use config::HostConfig;
+pub use confirmation::TauriConfirmationService;
 pub use opener::TauriOpener;
 pub use state::OriginState;
 pub use tray::TauriTrayService;
@@ -55,6 +57,7 @@ pub fn builder(config: &HostConfig) -> tauri::Builder<Wry> {
     }
 
     builder = builder
+        .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_notification::init())
         .plugin(tauri_plugin_opener::init());
 

@@ -43,6 +43,7 @@ fn build(app: &AppHandle, config: &HostConfig) -> origin_domain::Result<Applicat
         .storage(defaults::storage(app, config)?)
         .secret_store(defaults::secret_store(config))
         .notifications(defaults::notifications(app))
+        .confirmation(defaults::confirmation(app))
         .module(ExampleModule)
         .build()
         .map_err(|error| origin_domain::AppError::configuration(error.to_string()))

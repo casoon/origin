@@ -4,11 +4,11 @@
 //! adapter constructions — and override any single one where they need something else
 //! (ADR-0004, "convention by default, explicit override when needed").
 
-use crate::{HostConfig, TauriNotificationService, TauriOpener};
+use crate::{HostConfig, TauriConfirmationService, TauriNotificationService, TauriOpener};
 use origin_domain::Result;
 use origin_http::HttpClient;
 use origin_http_reqwest::ReqwestHttpClient;
-use origin_platform::{NotificationService, Opener};
+use origin_platform::{ConfirmationService, NotificationService, Opener};
 use origin_secrets::{CachedSecretStore, FileSecretStore, SecretStore};
 use origin_secrets_system::SystemSecretStore;
 use origin_storage::Storage;
@@ -106,4 +106,9 @@ pub fn http_client<R: Runtime>(
 /// Opening external http(s) URLs in the user's browser.
 pub fn opener<R: Runtime>(app: &AppHandle<R>) -> Arc<dyn Opener> {
     Arc::new(TauriOpener::new(app.clone()))
+}
+
+/// Native confirmation dialog for mutating actions that require human approval (ADR-0029).
+pub fn confirmation<R: Runtime>(app: &AppHandle<R>) -> Arc<dyn ConfirmationService> {
+    Arc::new(TauriConfirmationService::new(app.clone()))
 }

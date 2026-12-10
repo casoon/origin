@@ -74,6 +74,7 @@ fn build(app: &AppHandle, config: &HostConfig) -> origin_domain::Result<Applicat
         .storage(defaults::storage(app, config)?)
         .secret_store(defaults::secret_store(config))
         .notifications(defaults::notifications(app))
+        .confirmation(defaults::confirmation(app))
         .opener(defaults::opener(app))
         .http_client(defaults::http_client(app, config)?)
         .tray(Arc::new(TauriTrayService::new(app.clone())))
