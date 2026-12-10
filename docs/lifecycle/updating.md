@@ -5,7 +5,9 @@ order: 1
 ---
 
 Decisions: [ADR-0025](https://github.com/casoon/origin/blob/main/adr/0025-project-migrations.md),
-[ADR-0026](https://github.com/casoon/origin/blob/main/adr/0026-downstream-verification.md).
+[ADR-0026](https://github.com/casoon/origin/blob/main/adr/0026-downstream-verification.md),
+[ADR-0033](https://github.com/casoon/origin/blob/main/adr/0033-semver-policy.md),
+[ADR-0034](https://github.com/casoon/origin/blob/main/adr/0034-update-ownership-and-execution.md).
 
 ## Two kinds of change
 
@@ -20,9 +22,19 @@ between a maintainable base and a template that was copied once — and it is wh
 
 ## Running it
 
+Updates are run explicitly by each product's maintainer through `cargo xtask update`,
+not by an automated cross-repo bot (ADR-0034). Because `xtask` is its own workspace
+member that depends only on `origin-xtask`, `cargo xtask update` still compiles and runs
+even if a breaking Origin release temporarily causes compiler errors in the product crate.
+
+Standard upgrade sequence (for example, moving a derivative from `0.2` to `0.3`):
+
 ```bash
-cargo xtask update --dry-run   # report what would change
-cargo xtask update             # run the migrations, regenerate, record the version
+# 1. Bump the `origin-*` crates in Cargo.toml (and `@casoon/origin-*` in package.json)
+cargo xtask update --dry-run   # 2. inspect pending migrations without writing
+cargo xtask update             # 3. run migrations, regenerate Origin-owned files, bump app.toml
+# 4. work through any printed manual checklist items and compiler errors
+cargo xtask ci                 # 5. verify formatting, clippy, tests, generated files, and rules
 ```
 
 Each project records the version it tracks:

@@ -49,3 +49,5 @@ An ADR is never edited to change its decision — it is superseded by a new one.
 | [0030](0030-distribution.md) | Distribution | Accepted |
 | [0031](0031-mcp-over-http.md) | MCP over Local HTTP Loopback | Accepted |
 | [0032](0032-the-origin-cli-embeds-the-template.md) | The `origin` CLI Embeds the Template | Accepted |
+| [0033](0033-semver-policy.md) | Semver Policy for the Platform Crates | Accepted |
+| [0034](0034-update-ownership-and-execution.md) | Update Execution and Ownership | Accepted |

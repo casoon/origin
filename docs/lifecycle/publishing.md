@@ -57,7 +57,9 @@ order, so a partial run is easy to reason about.)
 - Crate name availability: run `scripts/publish-crates.sh --check-names` before the
   first real publish (needs network access to crates.io; degrades to "could not check"
   per name rather than failing if that access is unavailable).
-- All 29 crates share the workspace version; the script publishes that version.
+- All 29 crates share the workspace version; the script publishes that version. What
+  counts as a breaking change and when minor vs. patch versions bump is defined in
+  [ADR-0033](https://github.com/casoon/origin/blob/main/adr/0033-semver-policy.md).
 - On a minor release, `origin_xtask::CURRENT_VERSION` (`migrations::CURRENT`) moves to the
   same minor first: `origin new` writes it into the project's `app.toml` and into the
   dependency ranges, so a stale value scaffolds projects against the previous minor. The

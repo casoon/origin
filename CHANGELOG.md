@@ -1,7 +1,8 @@
 # Changelog
 
 All notable changes to Origin are listed here. Origin follows
-[Semantic Versioning](https://semver.org/): while it is 0.x, a minor version may change the
+[Semantic Versioning](https://semver.org/) as specified in
+[ADR-0033](adr/0033-semver-policy.md): while it is 0.x, a minor version may change the
 public API. All `origin-*` crates and both npm packages share one version and are released
 together.
 
