@@ -23,7 +23,7 @@
     "check": "tsc --noEmit"
   },
   "dependencies": {
-    "@tauri-apps/api": "^2.12.4"
+    "@tauri-apps/api": "^2.13.0"
   },
   "devDependencies": {
     "typescript": "6.0.3"

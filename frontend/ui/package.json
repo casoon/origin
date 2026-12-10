@@ -27,9 +27,9 @@
     "svelte": "^5.46.4"
   },
   "devDependencies": {
-    "@tsconfig/svelte": "^5.0.8",
-    "svelte": "^5.57.3",
-    "svelte-check": "^4.7.8",
+    "@tsconfig/svelte": "^5.0.9",
+    "svelte": "^5.60.2",
+    "svelte-check": "^4.7.9",
     "typescript": "6.0.3"
   },
   "dependencies": {
