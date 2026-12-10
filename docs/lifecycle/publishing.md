@@ -110,11 +110,18 @@ Scaffolded products also depend on `@casoon/origin-client` and `@casoon/origin-u
 registry version (`^<version>` in the template's `ui/package.json`). They are published
 under the `@casoon` npm scope: `@origin` on npm belongs to an unrelated project.
 
-- Needs an npm account with publish rights for `@casoon` (`npm whoami`).
-- Use `pnpm publish`, never `npm publish`: only pnpm rewrites `@casoon/origin-ui`'s
-  `workspace:*` dependency on `@casoon/origin-client` to the real version.
-- Publish `@casoon/origin-client` first — `@casoon/origin-ui` depends on it.
-- Both packages share the workspace version; bump them together with the crates.
+Pushing a `vX.Y.Z` tag (or running `.github/workflows/release.yml` via `workflow_dispatch`
+for an existing tag) runs the `npm` job alongside `crates`:
+
+- Waits for approval in the GitHub `npm` environment, then publishes via **npm Trusted
+  Publishing** (OIDC + `--provenance`, no stored `NPM_TOKEN`).
+- Each package (`@casoon/origin-client` and `@casoon/origin-ui`) must list `casoon/origin`,
+  workflow `release.yml`, and environment `npm` as a Trusted Publisher on npmjs.com.
+- Uses `pnpm pack` before `npm publish <tarball> --provenance --access public` so
+  `@casoon/origin-ui`'s `workspace:*` dependency on `@casoon/origin-client` is rewritten to
+  the real version, and skips versions already on npm.
+
+Manual fallback (requires `npm whoami` with publish rights for `@casoon`):
 
 ```bash
 pnpm --filter @casoon/origin-client publish --dry-run   # inspect the tarball

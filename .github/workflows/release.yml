@@ -1,15 +1,22 @@
 name: Release
 
-# Tag-triggered only — never part of the PR path. A `vX.Y.Z` tag publishes the
-# origin-* crates to crates.io in dependency order through crates.io Trusted
-# Publishing (no stored token). The job waits for approval in the `crates-io`
-# environment first. The order and the skip-if-already-published logic live in
-# scripts/publish-crates.sh (docs/lifecycle/publishing.md); the frontend packages on
-# npm are published separately.
+# Tag-triggered (or manually re-runnable for an existing tag via workflow_dispatch).
+# A `vX.Y.Z` tag publishes:
+#   - the 29 `origin-*` crates to crates.io via crates.io Trusted Publishing
+#     (approval in the `crates-io` environment)
+#   - `@casoon/origin-client` and `@casoon/origin-ui` to npm via npm Trusted Publishing
+#     (approval in the `npm` environment)
+# Both jobs are idempotent and skip versions that are already published.
 on:
   push:
     tags:
       - "v*.*.*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Existing release tag to publish (e.g. v0.4.0)"
+        required: true
+        type: string
 
 jobs:
   crates:
@@ -22,11 +29,15 @@ jobs:
       id-token: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.tag || github.ref }}
 
       - name: Tag matches the workspace version
+        env:
+          RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
         run: |
           v=$(cargo metadata --no-deps --format-version 1 | jq -r '.packages[] | select(.name=="origin-domain") | .version')
-          test "${GITHUB_REF_NAME#v}" = "$v"
+          test "${RELEASE_TAG#v}" = "$v"
 
       # origin-tauri and origin-notifications-tauri are published; their verify
       # build needs the webkit/gtk headers.
@@ -45,3 +56,63 @@ jobs:
         env:
           CARGO_REGISTRY_TOKEN: ${{ steps.auth.outputs.token }}
         run: scripts/publish-crates.sh --execute
+
+  npm:
+    name: Publish npm packages
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: npm
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.tag || github.ref }}
+
+      - uses: pnpm/action-setup@ea17c68df8912ef543352723c149a84f56e3d413 # v6.1.0
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+          cache: pnpm
+
+      # npm Trusted Publishing (OIDC without NPM_TOKEN) requires npm >= 11.5.1.
+      - name: Ensure npm supports Trusted Publishing
+        run: npm install -g npm@latest && npm --version
+
+      - name: Tag matches package versions
+        env:
+          RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
+        run: |
+          expected="${RELEASE_TAG#v}"
+          client_v=$(node -p "require('./frontend/client/package.json').version")
+          ui_v=$(node -p "require('./frontend/ui/package.json').version")
+          test "$expected" = "$client_v"
+          test "$expected" = "$ui_v"
+
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @casoon/origin-client --filter @casoon/origin-ui check
+
+      # Pack with pnpm so `workspace:*` in @casoon/origin-ui is rewritten to the real
+      # version, then publish the resulting tarballs with npm's native OIDC Trusted
+      # Publishing + provenance attestation.
+      - name: Publish @casoon/origin-client and @casoon/origin-ui
+        run: |
+          set -euo pipefail
+          pack_dir="$RUNNER_TEMP/npm-packs"
+          mkdir -p "$pack_dir"
+
+          for dir in frontend/client frontend/ui; do
+            name=$(node -p "require('./$dir/package.json').name")
+            version=$(node -p "require('./$dir/package.json').version")
+
+            if npm view "${name}@${version}" version >/dev/null 2>&1; then
+              echo "${name}@${version} is already on npm — skipping"
+              continue
+            fi
+
+            rm -f "$pack_dir"/*.tgz
+            pnpm --dir "$dir" pack --pack-destination "$pack_dir"
+            tarball=$(ls "$pack_dir"/*.tgz)
+            npm publish "$tarball" --provenance --access public
+          done
