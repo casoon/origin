@@ -19,7 +19,6 @@ keyring = { workspace = true }
 origin-domain = { workspace = true }
 origin-secrets = { workspace = true }
 tokio = { workspace = true }
-tracing = { workspace = true }
 
 [dev-dependencies]
 origin-secrets = { workspace = true, features = ["testing"] }

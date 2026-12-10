@@ -31,7 +31,6 @@ tokio-util = { workspace = true }
 origin-platform = { workspace = true }
 origin-secrets = { workspace = true }
 origin-secrets-system = { workspace = true }
-origin-settings = { workspace = true }
 origin-storage = { workspace = true }
 origin-storage-sqlite = { workspace = true }
 async-trait = { workspace = true }

@@ -20,7 +20,6 @@ testing = []
 async-trait = { workspace = true }
 origin-domain = { workspace = true }
 serde = { workspace = true }
-tracing = { workspace = true }
 
 [dev-dependencies]
 origin-ai = { path = ".", features = ["testing"] }

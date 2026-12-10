@@ -83,7 +83,6 @@ fn usage() {
            generate --check   fail if generated files are stale or hand-edited\n  \
            update             run pending migrations and regenerate\n  \
            update --dry-run   report what an update would change\n  \
-           new <slug>         create a new application from the template\n  \
            ci                 fmt --check, clippy -D warnings, test, generate --check, validate\n  \
            demo               run the reference application\n\n\
          A new application comes from `origin new` (the `origin-kit` crate), not from\n\

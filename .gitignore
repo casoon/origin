@@ -23,6 +23,7 @@ blob-report/
 Thumbs.db
 .idea/
 .vscode/
+.serena/
 *.swp
 
 # Lokale Konfiguration / Secrets

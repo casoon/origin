@@ -68,12 +68,8 @@ origin-app = { path = "crates/origin-app", version = "0.3.1" }
 # --- adapters ---
 origin-storage-sqlite = { path = "adapters/origin-storage-sqlite", version = "0.3.1" }
 origin-http-reqwest = { path = "adapters/origin-http-reqwest", version = "0.3.1" }
-origin-auth-loopback = { path = "adapters/origin-auth-loopback", version = "0.3.1" }
 origin-mcp-stdio = { path = "adapters/origin-mcp-stdio", version = "0.3.1" }
 origin-mcp-http = { path = "adapters/origin-mcp-http", version = "0.3.1" }
-origin-workspace-fs = { path = "adapters/origin-workspace-fs", version = "0.3.1" }
-origin-process-std = { path = "adapters/origin-process-std", version = "0.3.1" }
-origin-workspace-watch = { path = "adapters/origin-workspace-watch", version = "0.3.1" }
 origin-secrets-system = { path = "adapters/origin-secrets-system", version = "0.3.1" }
 origin-notifications-tauri = { path = "adapters/origin-notifications-tauri", version = "0.3.1" }
 
