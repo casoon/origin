@@ -19,6 +19,10 @@ pub struct LicenseDocument {
     pub expires_on: Option<String>,
     /// Releases dated later are not offered, `YYYY-MM-DD`.
     pub updates_until: Option<String>,
+    /// The highest application version the license covers: `"1"` is every 1.x.y, `"1.4"` up to
+    /// 1.4.x; `None`: every version.
+    #[serde(default)]
+    pub max_version: Option<String>,
     pub refresh_after: String,
     pub valid_until: String,
     /// Set while this workstation is beyond the license's seats.
@@ -51,6 +55,20 @@ impl LicenseDocument {
         in_time && not_expired
     }
 
+    /// Whether the license covers `app_version`. A version that is not numeric (a development
+    /// build) is covered; the cap only ever restricts a version it can compare.
+    pub fn covers_version(&self, app_version: &str) -> bool {
+        let (Some(cap), Some(app)) = (
+            self.max_version.as_deref().and_then(numbers),
+            numbers(app_version),
+        ) else {
+            return true;
+        };
+        let mut app = app;
+        app.resize(cap.len().max(app.len()), 0);
+        app[..cap.len()] <= cap[..]
+    }
+
     /// Time to ask the server for a fresh document.
     pub fn refresh_due(&self, now: OffsetDateTime) -> bool {
         instant(&self.refresh_after).is_none_or(|after| after <= now)
@@ -62,6 +80,12 @@ impl LicenseDocument {
             .as_ref()
             .is_none_or(|features| features.iter().any(|entry| entry == feature))
     }
+}
+
+/// `1.4.2-beta+7` as `[1, 4, 2]`; `None` if any part is not a number.
+fn numbers(version: &str) -> Option<Vec<u64>> {
+    let core = version.split(['-', '+']).next()?;
+    core.split('.').map(|part| part.parse().ok()).collect()
 }
 
 pub(crate) fn verifying_key(encoded: &str) -> Result<VerifyingKey> {
@@ -77,10 +101,23 @@ pub(crate) fn instant(value: &str) -> Option<OffsetDateTime> {
     OffsetDateTime::parse(value, &Rfc3339).ok()
 }
 
-fn day(value: &str) -> Option<Date> {
+pub(crate) fn day(value: &str) -> Option<Date> {
     Date::parse(
         value,
         &time::macros::format_description!("[year]-[month]-[day]"),
     )
     .ok()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::numbers;
+
+    #[test]
+    fn versions_are_read_without_pre_release_or_build() {
+        assert_eq!(numbers("1.4.2-beta+7"), Some(vec![1, 4, 2]));
+        assert_eq!(numbers("2"), Some(vec![2]));
+        assert_eq!(numbers("dev"), None);
+        assert_eq!(numbers("1."), None);
+    }
 }

@@ -8,6 +8,14 @@ together.
 
 ## [Unreleased]
 
+### Added
+
+- **License:** `max_version` caps the application version a license covers; a newer version falls back to the trial and says why. `LicenseStatus.expires_in_days` and `LicensePanel` announce the end of a license. Details: [ADR-0037](https://github.com/casoon/origin/blob/main/adr/0037-license-validity-and-versions.md).
+
+### Changed
+
+- **License:** `LicenseTexts` has a new field `version_not_covered`, `LicenseStatus` the fields `max_version` and `expires_in_days`; code that builds either by hand must add them.
+
 ## [0.5.0] - 2026-12-11
 
 ### Breaking

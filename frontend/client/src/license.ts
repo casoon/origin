@@ -14,6 +14,10 @@ export interface LicenseStatus {
   expires_on: string | null;
   /** Last release date covered by the license, `YYYY-MM-DD`. */
   updates_until: string | null;
+  /** Highest application version the license covers (`1` is every 1.x), `null`: every version. */
+  max_version: string | null;
+  /** Days until `expires_on` (0: the last day), for a reminder; `null` without an end. */
+  expires_in_days: number | null;
   /** This workstation is beyond the license's seats and works until then. */
   overbooked_until: string | null;
   /** What the license unlocks; `null`: everything. */
