@@ -17,7 +17,7 @@ application that demonstrates all of it.
 
 ## Status
 
-Current release: **0.4.0**. The project is still pre-1.0. All `origin-*` crates are on
+Current release: **0.5.0**. The project is still pre-1.0. All `origin-*` crates are on
 crates.io and both frontend packages on npm, released together under one version.
 
 Implemented: the architecture contract, the platform contracts, the Tauri host
@@ -85,6 +85,7 @@ crates/            platform crates — never depend on Tauri, never know a produ
   origin-connector   the connector contract
   origin-sync        sync engine: policies, backoff, offline, health
   origin-jobs        background jobs: progress, cancellation
+  origin-license     license key, signed offline document, trial, restricted mode
   origin-mcp-core    the MCP boundary: tools an external AI may invoke
   origin-manifest    app.toml: what a product is, plus the security profiles
   origin-xtask       the maintenance tasks, as a library

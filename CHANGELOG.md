@@ -8,8 +8,21 @@ together.
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-11
+
+### Breaking
+
+- **Errors:** `ErrorContract` has a new field `conflicts`, and its `message` is the sentence for people (`AppError::human_message`) without the English category prefix; logs and MCP tool results keep the prefixed form. Details: [ADR-0036](https://github.com/casoon/origin/blob/main/adr/0036-conflicts-and-messages-for-people.md).
+
+### Added
+
+- **License:** new crate `origin-license` — license key, signed offline license document, trial and restricted mode, optional feature list, workstation list and release, against the license server protocol version 1 (address configurable). Details: [ADR-0035](https://github.com/casoon/origin/blob/main/adr/0035-licensing.md).
+- **Errors:** `ErrorKind::Conflict` (`AppError::conflict`) for data changed in the meantime, and `AppError::validation_conflicts` with a list of `ErrorConflict { kind, message }` that reaches the frontend as `OriginError.conflicts` / `hasConflict(kind)`.
+- **UI:** `LicensePanel` in `@casoon/origin-ui` for an application's settings, a `conflict` headline in `ErrorState`; `@casoon/origin-client` has the matching `LicenseStatus`, `Workstation` and `LicenseApi` types.
+
 ### Changed
 
+- **xtask:** `generate` and `validate` skip `.claude` directories (agent worktrees).
 - **Pages:** the project site uses the current shared theme (0.27.0).
 - **Pages:** the footer links the matching CASOON service page.
 - **Pages:** the start page has a German version under `/de/`, and its counts of crates, rules, ADRs and security profiles are read from the repository at build time.

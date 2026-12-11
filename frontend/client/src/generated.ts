@@ -73,9 +73,21 @@ supports_multiple_accounts: boolean, };
 
 export type ConnectorId = string;
 
-export type ErrorContract = { kind: ErrorKind, message: string, retryable: boolean, needs_user_action: boolean, retry_after_seconds: number | null, };
+export type ErrorConflict = { kind: string, message: string, };
 
-export type ErrorKind = "authentication" | "permission" | "network" | "offline" | "rate_limited" | "storage" | "external_service" | "validation" | "configuration" | "internal";
+export type ErrorContract = { kind: ErrorKind,
+/**
+ * A sentence for a person, ready to show as it is — no category prefix, since that is
+ * what `kind` is for. Logs keep the prefixed form (`AppError`'s `Display`).
+ */
+message: string, retryable: boolean, needs_user_action: boolean, retry_after_seconds: number | null,
+/**
+ * The clashes behind a refused change, empty for every other error. The message
+ * stays the readable form; this lets a view branch on the kind.
+ */
+conflicts: Array<ErrorConflict>, };
+
+export type ErrorKind = "authentication" | "permission" | "network" | "offline" | "rate_limited" | "storage" | "external_service" | "validation" | "conflict" | "configuration" | "internal";
 
 export type Health = "healthy" | "warning" | "critical" | "unknown";
 

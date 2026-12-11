@@ -275,7 +275,15 @@ fn collect_manifests(directory: &Path, found: &mut Vec<PathBuf>) -> Result<(), S
         // placeholders — neither is a project this workspace maintains.
         if matches!(
             name.as_str(),
-            "target" | "node_modules" | "dist" | "gen" | ".git" | "plan" | "fixtures" | "templates"
+            "target"
+                | "node_modules"
+                | "dist"
+                | "gen"
+                | ".git"
+                | ".claude"
+                | "plan"
+                | "fixtures"
+                | "templates"
         ) {
             continue;
         }

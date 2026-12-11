@@ -51,3 +51,5 @@ An ADR is never edited to change its decision — it is superseded by a new one.
 | [0032](0032-the-origin-cli-embeds-the-template.md) | The `origin` CLI Embeds the Template | Accepted |
 | [0033](0033-semver-policy.md) | Semver Policy for the Platform Crates | Accepted |
 | [0034](0034-update-ownership-and-execution.md) | Update Execution and Ownership | Accepted |
+| [0035](0035-licensing.md) | Licensing | Accepted |
+| [0036](0036-conflicts-and-messages-for-people.md) | Conflicts and Messages for People | Accepted |

@@ -19,6 +19,7 @@ import type {
 export { command, eventChannel, onEvent, onPlatformEvent } from "./transport";
 export { OriginError, toOriginError } from "./errors";
 export type * from "./types";
+export type * from "./license";
 
 /** Product identity, version and the modules that were compiled in. */
 export function appInfo(): Promise<AppInfo> {

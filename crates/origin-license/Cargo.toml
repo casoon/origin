@@ -1,0 +1,34 @@
+[package]
+name = "origin-license"
+description = "Licensing for Origin applications: license key, signed offline license document, trial and restricted mode, against a fixed license server protocol."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+homepage.workspace = true
+repository.workspace = true
+authors.workspace = true
+readme = "README.md"
+keywords = ["tauri", "license", "licensing", "activation"]
+categories = ["authentication"]
+
+[dependencies]
+async-trait = { workspace = true }
+base64 = { workspace = true }
+ed25519-dalek = { workspace = true }
+origin-app = { workspace = true }
+origin-domain = { workspace = true }
+origin-http = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+time = { workspace = true }
+tokio = { workspace = true }
+tracing = { workspace = true }
+uuid = { workspace = true }
+
+[dev-dependencies]
+origin-http = { workspace = true, features = ["testing"] }
+tokio = { workspace = true, features = ["rt-multi-thread", "macros"] }
+
+[lints]
+workspace = true

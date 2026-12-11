@@ -11,6 +11,8 @@ export class OriginError extends Error {
   readonly retryable: boolean;
   readonly needsUserAction: boolean;
   readonly retryAfterSeconds: number | null;
+  /** The clashes behind a refused change; empty for every other error. */
+  readonly conflicts: ErrorContract["conflicts"];
 
   constructor(contract: ErrorContract) {
     super(contract.message);
@@ -19,6 +21,12 @@ export class OriginError extends Error {
     this.retryable = contract.retryable;
     this.needsUserAction = contract.needs_user_action;
     this.retryAfterSeconds = contract.retry_after_seconds;
+    this.conflicts = contract.conflicts ?? [];
+  }
+
+  /** Whether one of the clashes is of this kind (the product's own code). */
+  hasConflict(kind: string): boolean {
+    return this.conflicts.some((conflict) => conflict.kind === kind);
   }
 }
 
@@ -53,5 +61,6 @@ export function toOriginError(thrown: unknown): OriginError {
     retryable: false,
     needs_user_action: false,
     retry_after_seconds: null,
+    conflicts: [],
   });
 }

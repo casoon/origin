@@ -359,7 +359,7 @@ impl McpServer {
                     json!({
                         "content": [{
                             "type": "text",
-                            "text": error.to_contract().message,
+                            "text": error.to_string(),
                         }],
                         "isError": true,
                     }),
