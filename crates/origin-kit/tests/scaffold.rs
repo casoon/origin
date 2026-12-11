@@ -81,6 +81,7 @@ fn a_scaffolded_project_has_no_placeholders_left() {
         id: "dev.example.sampleapp".to_owned(),
         into: scratch.0.clone(),
         local: None,
+        license: None,
     };
     origin_kit::run(&options).expect("scaffolding failed");
 
@@ -181,4 +182,123 @@ fn leftover_placeholder(contents: &str) -> Option<String> {
     }
 
     None
+}
+
+fn scaffold(name: &str, license: Option<&str>) -> (Scratch, PathBuf) {
+    let scratch = Scratch::new(name);
+    let options = origin_kit::Options {
+        slug: "sample-app".to_owned(),
+        name: "Sample App".to_owned(),
+        id: "dev.example.sampleapp".to_owned(),
+        into: scratch.0.clone(),
+        local: None,
+        license: license.map(str::to_owned),
+    };
+    origin_kit::run(&options).expect("scaffolding failed");
+    let project = scratch.0.join("sample-app");
+    (scratch, project)
+}
+
+fn read(project: &Path, file: &str) -> String {
+    std::fs::read_to_string(project.join(file)).unwrap_or_else(|_| panic!("cannot read {file}"))
+}
+
+/// Without `--license` nothing of the licensing reaches the project: no file, no
+/// dependency, no wiring, and no marker left over from the template's blocks.
+#[test]
+fn a_project_without_the_license_flag_has_no_licensing() {
+    let (_scratch, project) = scaffold("without-license", None);
+
+    assert!(!project.join("src-tauri/src/license.rs").exists());
+    assert!(!project.join("ui/src/Settings.svelte").exists());
+
+    for file in text_files(&project) {
+        let contents = std::fs::read_to_string(&file).expect("cannot read a generated file");
+        assert!(
+            !contents.contains("origin-kit:")
+                && !contents.contains("origin-license")
+                && !contents.contains("LicenseService")
+                && !contents.contains("LicensePanel")
+                && !contents.contains("license_status"),
+            "{} mentions licensing or a template marker",
+            file.display()
+        );
+    }
+}
+
+#[test]
+fn a_project_with_the_license_flag_is_licensable() {
+    let (_scratch, project) = scaffold("with-license", Some("demo-tool"));
+
+    let license = read(&project, "src-tauri/src/license.rs");
+    assert!(license.contains("const TOOL: &str = \"demo-tool\";"));
+    assert!(license.contains("PUBLIC_KEY"));
+    assert!(project.join("ui/src/Settings.svelte").is_file());
+
+    for manifest in ["Cargo.toml", "src-tauri/Cargo.toml"] {
+        let contents = read(&project, manifest);
+        assert!(contents.contains("origin-license"), "{manifest}");
+        assert!(
+            contents.parse::<toml_edit::DocumentMut>().is_ok(),
+            "{manifest} is not valid TOML"
+        );
+    }
+
+    let lib = read(&project, "src-tauri/src/lib.rs");
+    assert!(lib.contains("commands::license_status"));
+    assert!(lib.contains("LicenseModule"));
+    assert_eq!(
+        lib.matches(".invoke_handler(").count(),
+        1,
+        "both branches of the handler list were kept"
+    );
+
+    let commands = read(&project, "src-tauri/src/commands.rs");
+    let client = read(&project, "ui/src/client.ts");
+    for name in [
+        "license_status",
+        "license_set_key",
+        "license_remove_key",
+        "license_workstations",
+        "license_release",
+    ] {
+        assert!(
+            commands.contains(&format!("fn {name}(")),
+            "{name} has no command"
+        );
+        assert!(
+            client.contains(&format!("\"{name}\"")),
+            "{name} has no client wrapper"
+        );
+    }
+
+    assert!(read(&project, "app.toml").contains("license = true"));
+    assert!(read(&project, "README.md").contains("`demo-tool`"));
+
+    for file in text_files(&project) {
+        let contents = std::fs::read_to_string(&file).expect("cannot read a generated file");
+        assert!(
+            !contents.contains("origin-kit:") && leftover_placeholder(&contents).is_none(),
+            "{} keeps a marker or a placeholder",
+            file.display()
+        );
+    }
+}
+
+#[test]
+fn an_invalid_license_tool_id_is_refused_before_anything_is_written() {
+    let scratch = Scratch::new("bad-license");
+    let options = origin_kit::Options {
+        slug: "sample-app".to_owned(),
+        name: "Sample App".to_owned(),
+        id: "dev.example.sampleapp".to_owned(),
+        into: scratch.0.clone(),
+        local: None,
+        license: Some("Demo Tool".to_owned()),
+    };
+
+    let error = origin_kit::run(&options).expect_err("an invalid tool id was accepted");
+
+    assert!(error.contains("license tool id"), "{error}");
+    assert!(!scratch.0.join("sample-app").exists());
 }

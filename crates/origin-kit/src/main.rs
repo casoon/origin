@@ -54,19 +54,22 @@ fn usage() {
            --id <id>          reverse-DNS product id; defaults to dev.local.<slug>\n  \
            --into <dir>       parent directory for the new project; defaults to .\n  \
            --local            depend on the surrounding Origin checkout instead of\n                     \
-                              the released crates\n\n\
+                              the released crates\n  \
+           --license <tool>   make the app licensable (origin-license) under this\n                     \
+                              tool id at the license server\n\n\
          Inside a generated project, the project's own tasks are `cargo xtask\n\
          validate`, `generate` and `update`.\n"
     );
 }
 
-/// Parse `new <slug> [--name X] [--id Y] [--into DIR] [--local]`.
+/// Parse `new <slug> [--name X] [--id Y] [--into DIR] [--local] [--license TOOL]`.
 fn new(flags: &[String]) -> Result<(), String> {
     let slug = flags
         .first()
         .filter(|argument| !argument.starts_with("--"))
         .ok_or_else(|| {
-            "usage: origin new <slug> [--name X] [--id Y] [--into DIR] [--local]".to_owned()
+            "usage: origin new <slug> [--name X] [--id Y] [--into DIR] [--local] [--license TOOL]"
+                .to_owned()
         })?
         .clone();
 
@@ -79,6 +82,18 @@ fn new(flags: &[String]) -> Result<(), String> {
     };
 
     let local = flags.iter().any(|flag| flag == "--local");
+
+    // Unlike the other flags, a missing value is an error: silently scaffolding an
+    // unlicensable project would only show itself when the first sale is due.
+    let license = if flags.iter().any(|flag| flag == "--license") {
+        Some(
+            value("--license")
+                .filter(|tool| !tool.starts_with("--"))
+                .ok_or("--license needs a tool id, e.g. `--license my-tool`")?,
+        )
+    } else {
+        None
+    };
 
     let options = origin_kit::Options {
         name: value("--name").unwrap_or_else(|| title_case(&slug)),
@@ -93,6 +108,7 @@ fn new(flags: &[String]) -> Result<(), String> {
         } else {
             None
         },
+        license,
         slug,
     };
 

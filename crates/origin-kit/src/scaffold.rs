@@ -17,6 +17,17 @@ const BINARY_EXTENSIONS: &[&str] = &["png", "ico", "icns", "jpg", "jpeg", "webp"
 /// template has three. Stripped when the file is written (ADR-0032).
 const RENAMED_SUFFIX: &str = ".in";
 
+/// Template files that exist only in a project scaffolded with `--license`.
+const LICENSE_FILES: &[&str] = &["src-tauri/src/license.rs", "ui/src/Settings.svelte"];
+
+/// Marks the start of a block kept only when the project is licensable; `else` switches
+/// to the lines kept otherwise and `end` closes the block. The marker sits in a comment
+/// of the file's own syntax, and the whole line is dropped, so a project scaffolded
+/// without the flag is the template as it was before the blocks existed.
+const IF_LICENSE: &str = "origin-kit: if license";
+const ELSE: &str = "origin-kit: else";
+const END: &str = "origin-kit: end";
+
 #[derive(Debug)]
 pub struct Options {
     /// Directory and crate name, e.g. `my-app`.
@@ -32,6 +43,9 @@ pub struct Options {
     /// Used by Origin's own CI to prove the template still builds against `main`, and
     /// useful while developing the platform and a product side by side.
     pub local: Option<PathBuf>,
+    /// Make the project licensable (`origin-license`) under this tool id at the license
+    /// server (ADR-0035).
+    pub license: Option<String>,
 }
 
 pub fn run(options: &Options) -> Result<(), String> {
@@ -43,7 +57,7 @@ pub fn run(options: &Options) -> Result<(), String> {
     }
 
     let substitutions = substitutions(options);
-    write_template(&target, &substitutions)?;
+    write_template(&target, &substitutions, options.license.is_some())?;
 
     if let Some(origin) = &options.local {
         patch_to_local(&target, origin)?;
@@ -63,18 +77,18 @@ pub fn run(options: &Options) -> Result<(), String> {
 }
 
 fn validate_options(options: &Options) -> Result<(), String> {
-    let valid_slug = !options.slug.is_empty()
-        && !options.slug.starts_with('-')
-        && !options.slug.ends_with('-')
-        && !options.slug.contains("--")
-        && options
-            .slug
-            .bytes()
-            .all(|byte| byte.is_ascii_lowercase() || byte.is_ascii_digit() || byte == b'-');
-    if !valid_slug {
+    if !is_lowercase_slug(&options.slug) {
         return Err(format!(
             "invalid slug `{}` — use lowercase ASCII letters, digits and single path-safe hyphens",
             options.slug
+        ));
+    }
+
+    if let Some(tool) = &options.license
+        && !is_lowercase_slug(tool)
+    {
+        return Err(format!(
+            "invalid license tool id `{tool}` — use lowercase ASCII letters, digits and single hyphens"
         ));
     }
 
@@ -116,8 +130,20 @@ fn validate_options(options: &Options) -> Result<(), String> {
     Ok(())
 }
 
+/// Lowercase ASCII letters, digits and single inner hyphens: safe as a directory, a
+/// crate name and a tool id alike.
+fn is_lowercase_slug(value: &str) -> bool {
+    !value.is_empty()
+        && !value.starts_with('-')
+        && !value.ends_with('-')
+        && !value.contains("--")
+        && value
+            .bytes()
+            .all(|byte| byte.is_ascii_lowercase() || byte.is_ascii_digit() || byte == b'-')
+}
+
 fn substitutions(options: &Options) -> Vec<(&'static str, String)> {
-    vec![
+    let mut substitutions = vec![
         ("__PRODUCT_ID__", options.id.clone()),
         ("__PRODUCT_NAME__", options.name.clone()),
         ("__CRATE_NAME_SNAKE__", options.slug.replace('-', "_")),
@@ -129,12 +155,24 @@ fn substitutions(options: &Options) -> Vec<(&'static str, String)> {
             format!("{}.{}", CURRENT_VERSION.major, CURRENT_VERSION.minor),
         ),
         ("__ORIGIN_NPM__", format!("^{CURRENT_VERSION}")),
-    ]
+    ];
+    if let Some(tool) = &options.license {
+        substitutions.push(("__LICENSE_TOOL__", tool.clone()));
+    }
+    substitutions
 }
 
 /// Write every embedded template file into `target`.
-fn write_template(target: &Path, substitutions: &[(&str, String)]) -> Result<(), String> {
+fn write_template(
+    target: &Path,
+    substitutions: &[(&str, String)],
+    licensable: bool,
+) -> Result<(), String> {
     for (path, contents) in crate::template_files() {
+        if !licensable && LICENSE_FILES.contains(path) {
+            continue;
+        }
+
         let destination = target.join(destination(path));
 
         if let Some(parent) = destination.parent() {
@@ -147,7 +185,7 @@ fn write_template(target: &Path, substitutions: &[(&str, String)]) -> Result<(),
         } else {
             let text = std::str::from_utf8(contents)
                 .map_err(|error| format!("template file {path} is not valid UTF-8: {error}"))?;
-            render(text, substitutions).into_bytes()
+            render(&select_blocks(text, licensable), substitutions).into_bytes()
         };
 
         std::fs::write(&destination, rendered)
@@ -166,6 +204,31 @@ fn is_binary(path: &str) -> bool {
     path.rsplit('.')
         .next()
         .is_some_and(|extension| BINARY_EXTENSIONS.contains(&extension))
+}
+
+/// Keep the lines of a template file that belong to this project.
+///
+/// Outside a block everything is kept; inside `if license … end` only for a licensable
+/// project, and the `else` part only for one that is not. Marker lines never reach the
+/// output.
+fn select_blocks(contents: &str, licensable: bool) -> String {
+    let mut selected = String::with_capacity(contents.len());
+    // `Some(true)`: inside the part kept, `Some(false)`: inside the part dropped.
+    let mut block: Option<bool> = None;
+
+    for line in contents.split_inclusive('\n') {
+        if line.contains(IF_LICENSE) {
+            block = Some(licensable);
+        } else if line.contains(ELSE) {
+            block = block.map(|keep| !keep);
+        } else if line.contains(END) {
+            block = None;
+        } else if block.unwrap_or(true) {
+            selected.push_str(line);
+        }
+    }
+
+    selected
 }
 
 /// Replace every placeholder in a template file.
@@ -287,6 +350,7 @@ mod tests {
             id: "dev.example.myapp".to_owned(),
             into: PathBuf::from("."),
             local: None,
+            license: None,
         };
 
         let rendered = render(
@@ -312,6 +376,7 @@ mod tests {
             id: id.to_owned(),
             into: PathBuf::from("."),
             local: None,
+            license: None,
         }
     }
 
@@ -329,5 +394,40 @@ mod tests {
         assert!(validate_options(&options("my-app", "app")).is_err());
         assert!(validate_options(&options("my-app", "dev..app")).is_err());
         assert!(validate_options(&options("my-app", "dev.example.")).is_err());
+    }
+
+    #[test]
+    fn a_license_tool_id_follows_the_slug_rules() {
+        let with_tool = |tool: &str| Options {
+            license: Some(tool.to_owned()),
+            ..options("my-app", "dev.example.app")
+        };
+
+        assert!(validate_options(&with_tool("demo-tool")).is_ok());
+        assert!(validate_options(&with_tool("Demo")).is_err());
+        assert!(validate_options(&with_tool("")).is_err());
+        assert!(validate_options(&with_tool("demo--tool")).is_err());
+        assert!(validate_options(&with_tool("demo tool")).is_err());
+    }
+
+    #[test]
+    fn license_blocks_are_kept_or_dropped_as_a_whole() {
+        let template =
+            "a\n// origin-kit: if license\nb\n// origin-kit: else\nc\n// origin-kit: end\nd\n";
+
+        assert_eq!(select_blocks(template, true), "a\nb\nd\n");
+        assert_eq!(select_blocks(template, false), "a\nc\nd\n");
+        assert_eq!(select_blocks("x\ny", false), "x\ny");
+    }
+
+    #[test]
+    fn every_license_only_file_is_in_the_template() {
+        let paths: Vec<&str> = crate::template_files()
+            .iter()
+            .map(|(path, _)| *path)
+            .collect();
+        for file in LICENSE_FILES {
+            assert!(paths.contains(file), "{file} is not in the template");
+        }
     }
 }

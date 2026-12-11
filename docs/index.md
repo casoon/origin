@@ -50,6 +50,7 @@ Everything else (auth, sync, AI/MCP, publishing, ADRs) can wait until your produ
 | [Sync and jobs](guides/sync-and-jobs/) | Sync engine, policies, backoff, offline, jobs |
 | [AI integration](guides/ai-integration/) | MCP as a driving adapter, the AI port, AI permissions |
 | [Testing](guides/testing/) | Contract tests, test doubles, testing without a desktop |
+| [Licensing](guides/licensing/) | License key, offline license document, trial, restricted mode |
 
 ## Project lifecycle
 
