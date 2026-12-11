@@ -55,6 +55,7 @@ pub(crate) fn render() -> Result<String, String> {
         origin_domain::JobId,
         origin_domain::SyncId,
         origin_domain::ErrorKind,
+        origin_domain::ErrorConflict,
         origin_domain::ErrorContract,
         origin_domain::Health,
         origin_domain::Severity,

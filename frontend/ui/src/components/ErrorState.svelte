@@ -21,6 +21,7 @@
     storage: "Local data could not be read",
     external_service: "The service reported a problem",
     validation: "That input was not accepted",
+    conflict: "The data was changed in the meantime",
     configuration: "This application is misconfigured",
     internal: "Something went wrong",
   };

@@ -459,7 +459,7 @@ fn files_with_extension(directory: &Path, extension: &str) -> Result<Vec<PathBuf
             // Never walk into build output or installed packages.
             if matches!(
                 name.as_str(),
-                "node_modules" | "target" | "dist" | "gen" | ".git"
+                "node_modules" | "target" | "dist" | "gen" | ".git" | ".claude"
             ) {
                 continue;
             }

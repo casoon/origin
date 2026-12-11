@@ -24,6 +24,7 @@ export type {
   AuthKind,
   ConnectorDescriptor,
   ConnectorId,
+  ErrorConflict,
   ErrorContract,
   ErrorKind,
   Health,

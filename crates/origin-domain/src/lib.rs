@@ -20,7 +20,7 @@ pub mod testing;
 pub use account::{Account, AccountStatus};
 pub use alert::{Alert, AlertState, Severity};
 pub use clock::{Clock, SystemClock};
-pub use error::{AppError, ErrorContract, ErrorKind, Result};
+pub use error::{AppError, ErrorConflict, ErrorContract, ErrorKind, Result};
 pub use health::Health;
 pub use ids::{AccountId, AlertId, ConnectorId, JobId, SyncId};
 pub use job::{Job, JobStatus, Progress};
