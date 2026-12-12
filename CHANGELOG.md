@@ -8,6 +8,8 @@ together.
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-12
+
 ### Added
 
 - **CLI:** `origin new <slug> --license <tool>` scaffolds a licensable application: `origin-license` wired into the composition root (`src-tauri/src/license.rs` with the tool id and a public-key placeholder the app refuses to start with), the `license_*` commands, and a settings view with `LicensePanel`; without the flag the project is unchanged.
