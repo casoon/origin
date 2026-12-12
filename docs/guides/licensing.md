@@ -184,6 +184,17 @@ Further props: `keyPlaceholder`, `confirm` (asked before a workstation is releas
 - **Features.** A document may list what it unlocks. `unlocks(feature)` is `true` for
   everything in the trial, for nothing when restricted, and with a license for what the list
   names. A document **without** a `features` list unlocks everything.
+- **Versions.** A document may cap the application version with `max_version` (`"1"` is
+  every 1.x, `"1.4"` up to 1.4.x; no cap: every version; no lower bound). A version beyond
+  the cap is not licensed: the workstation falls back to the trial, or restricted, and
+  `LicenseStatus::problem` names the cap (`LicenseTexts::version_not_covered`). A
+  non-numeric version (a development build) is always covered. An upgrade is a change on
+  the server; the key stays.
+- **End of the license.** `LicenseStatus::expires_in_days` counts the days to `expires_on`;
+  `LicensePanel` warns from 30 days on. After the end the application is restricted.
+- **Major versions.** Recommended: a new major version has its own data store and starts with
+  demo data, the old version keeps running, and moving data is an explicit import the user
+  starts. Decision: [ADR-0037](https://github.com/casoon/origin/blob/main/adr/0037-license-validity-and-versions.md).
 - **Seats.** A workstation beyond the license's seats works until `overbooked_until`; the
   status and `Workstation::overbooked_until` show it.
 - **Key.** `set_key` strips whitespace and upper-cases the key before it goes anywhere.
@@ -243,7 +254,7 @@ overbooked_until, this }`. It is only for showing and is not signed.
 The document is `base64url(JSON).base64url(Ed25519 signature over the JSON bytes)`, both
 without padding. The JSON has `license_id`, `tool`, `customer`, `device_id`, `seats`,
 `expires_on` and `updates_until` (`YYYY-MM-DD` or `null`), `refresh_after` and `valid_until`
-(RFC 3339), and optionally `overbooked_until` and `features`. Unknown fields (the server
+(RFC 3339), and optionally `overbooked_until`, `features` and `max_version`. Unknown fields (the server
 also sends `v` and `issued_at`) are ignored.
 
 To move or replace the server, change `LicenseConfig::with_server`, or implement the

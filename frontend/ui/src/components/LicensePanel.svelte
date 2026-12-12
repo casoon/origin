@@ -114,7 +114,20 @@
           <dd class="text-warning">überbucht bis {moment(status.overbooked_until)}</dd>
         {/if}
         <dt class="text-muted">Nutzung bis</dt>
-        <dd>{day(status.expires_on)}</dd>
+        <dd>
+          {day(status.expires_on)}
+          {#if status.expires_in_days !== null && status.expires_in_days <= 30}
+            <span class="text-warning">
+              – {status.expires_in_days <= 0
+                ? "endet heute"
+                : `noch ${status.expires_in_days} Tage`}
+            </span>
+          {/if}
+        </dd>
+        {#if status.max_version}
+          <dt class="text-muted">Gilt für Version</dt>
+          <dd>bis {status.max_version}</dd>
+        {/if}
         <dt class="text-muted">Updates bis</dt>
         <dd>{day(status.updates_until)}</dd>
       </dl>

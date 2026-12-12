@@ -34,6 +34,10 @@ pub struct LicenseStatus {
     pub seats: Option<i64>,
     pub expires_on: Option<String>,
     pub updates_until: Option<String>,
+    /// The highest application version the license covers; `None`: every version.
+    pub max_version: Option<String>,
+    /// Days until `expires_on` (0: the last day), for a reminder; `None` without an end.
+    pub expires_in_days: Option<i64>,
     /// This workstation is beyond the license's seats and works until then.
     pub overbooked_until: Option<String>,
     /// What the license unlocks; `None`: everything.
@@ -142,10 +146,9 @@ impl LicenseService {
         let state = self.state.read().expect("license state poisoned");
         let key_present = state.key.is_some();
         if !clock_back
-            && let Some((_, document)) = state
-                .document
-                .as_ref()
-                .filter(|(_, document)| document.usable_at(now))
+            && let Some((_, document)) = state.document.as_ref().filter(|(_, document)| {
+                document.usable_at(now) && document.covers_version(&self.config.app_version)
+            })
         {
             return LicenseStatus {
                 access: Access::Licensed,
@@ -153,6 +156,12 @@ impl LicenseService {
                 seats: document.seats,
                 expires_on: document.expires_on.clone(),
                 updates_until: document.updates_until.clone(),
+                max_version: document.max_version.clone(),
+                expires_in_days: document
+                    .expires_on
+                    .as_deref()
+                    .and_then(crate::document::day)
+                    .map(|last| (last - now.date()).whole_days()),
                 overbooked_until: document.overbooked_until.clone(),
                 features: document.features.clone(),
                 trial_ends_on: None,
@@ -182,6 +191,8 @@ impl LicenseService {
             seats: None,
             expires_on: None,
             updates_until: None,
+            max_version: None,
+            expires_in_days: None,
             overbooked_until: None,
             features: None,
             trial_ends_on: trial.map(|(ends_on, _)| ends_on.to_string()),
@@ -189,6 +200,20 @@ impl LicenseService {
             key_present,
             problem: if clock_back {
                 Some(self.config.texts.clock_back.clone())
+            } else if let Some(cap) = state
+                .document
+                .as_ref()
+                .filter(|(_, document)| {
+                    document.usable_at(now) && !document.covers_version(&self.config.app_version)
+                })
+                .and_then(|(_, document)| document.max_version.as_deref())
+            {
+                Some(
+                    self.config
+                        .texts
+                        .version_not_covered
+                        .replace("{version}", cap),
+                )
             } else {
                 state.problem.clone()
             },

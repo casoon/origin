@@ -428,3 +428,54 @@ async fn the_file_store_keeps_key_and_trial() {
     assert_eq!(again.key.as_deref(), Some("DEMO-1"));
     assert_eq!(again.trial_started, first.trial_started);
 }
+
+async fn licensed_with(extra: serde_json::Value) -> Setup {
+    let s = setup().await;
+    s.http.push_json(404, r#"{"error":"unknown_key"}"#);
+    let _ = s.service.set_key("x", "admin").await;
+    let mut body = payload(&device(&s.dir), Duration::days(7));
+    for (name, value) in extra.as_object().unwrap() {
+        body[name] = value.clone();
+    }
+    s.http.push_json(200, &answer(&sign(&body, SECRET)));
+    s.service.set_key("DEMO-1", "admin").await.unwrap();
+    s
+}
+
+#[tokio::test]
+async fn a_license_covers_the_versions_up_to_its_cap() {
+    // The application is 1.2.3.
+    for cap in ["1", "1.2", "1.2.3", "2", "1.9"] {
+        let s = licensed_with(serde_json::json!({ "max_version": cap })).await;
+        assert!(s.service.is_licensed(), "cap {cap}");
+        assert_eq!(s.service.status().max_version.as_deref(), Some(cap));
+    }
+}
+
+#[tokio::test]
+async fn a_newer_version_than_the_cap_falls_back_to_the_trial_and_says_why() {
+    for cap in ["0", "1.1", "1.2.2"] {
+        let s = licensed_with(serde_json::json!({ "max_version": cap })).await;
+        let status = s.service.status();
+        assert_eq!(status.access, Access::Trial, "cap {cap}");
+        assert!(
+            status.problem.unwrap().contains(cap),
+            "the message names the cap {cap}"
+        );
+        assert!(
+            s.service.unlocks("anything"),
+            "the trial unlocks everything"
+        );
+    }
+}
+
+#[tokio::test]
+async fn the_status_counts_the_days_to_the_end_of_the_license() {
+    let in_ten_days = (OffsetDateTime::now_utc() + Duration::days(10))
+        .date()
+        .to_string();
+    let s = licensed_with(serde_json::json!({ "expires_on": in_ten_days })).await;
+    assert_eq!(s.service.status().expires_in_days, Some(10));
+    let s = licensed().await;
+    assert_eq!(s.service.status().expires_in_days, None);
+}
