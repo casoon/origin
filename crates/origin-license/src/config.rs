@@ -77,6 +77,8 @@ pub struct LicenseTexts {
     pub restricted: String,
     /// Why [`crate::LicenseService::ensure_feature`] refuses.
     pub feature_missing: String,
+    /// A license is present but does not cover this version; `{version}` is its highest one.
+    pub version_not_covered: String,
     /// The system clock is earlier than a time this installation has already seen.
     pub clock_back: String,
 }
@@ -98,6 +100,9 @@ impl LicenseTexts {
                          (Einstellungen → Lizenz)."
                 .into(),
             feature_missing: "Diese Funktion ist in der Lizenz nicht enthalten.".into(),
+            version_not_covered: "Die Lizenz gilt bis Version {version}; für diese Version \
+                                  bitte ein Update erwerben."
+                .into(),
             clock_back: "Die Uhrzeit des Computers liegt vor einer bereits gesehenen Zeit; \
                          bitte Datum und Uhrzeit prüfen."
                 .into(),
@@ -112,6 +117,9 @@ impl LicenseTexts {
             refused: "The license server refuses the key.".into(),
             restricted: "This needs a valid license (Settings → License).".into(),
             feature_missing: "This feature is not part of the license.".into(),
+            version_not_covered: "The license covers versions up to {version}; \
+                                  this version needs an upgrade."
+                .into(),
             clock_back: "The computer's clock is earlier than a time already seen; \
                          please check date and time."
                 .into(),
