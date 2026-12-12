@@ -45,10 +45,16 @@ app.toml            what this product is — generated config comes from here
 src-tauri/          the Rust application
   src/lib.rs          the composition root: every dependency in one function
   src/example.rs      a feature area; replace it with your own
+# origin-kit: if license
+  src/license.rs      the license: tool id, public key, wiring
+# origin-kit: end
   src/commands.rs     the IPC surface
   capabilities/       generated — do not edit
 ui/                 the Svelte frontend
   src/client.ts       typed wrappers around commands
+# origin-kit: if license
+  src/Settings.svelte the settings view with the license panel
+# origin-kit: end
 xtask/              three lines; the tasks live in origin-xtask
 docs/               how to work on this project
 ```
@@ -86,6 +92,28 @@ behind a rule.
 If you expose MCP tools, review every tool description like public API — see the
 [AI integration guide](https://casoon.github.io/origin/docs/guides/ai-integration/#reviewing-tool-descriptions).
 
+<!-- origin-kit: if license -->
+## Licensing
+
+This application is licensable through `origin-license` (tool id `__LICENSE_TOOL__`).
+
+- **Public key.** Replace `PUBLIC_KEY` in `src-tauri/src/license.rs` with the public key
+  of your license server (32 bytes, base64url). Until you do, the application stops at
+  startup with a message saying so.
+- **Restricted mode.** Without a valid license the application is restricted, and what
+  that means is decided where the code asks: `ensure_full()?` before an operation the
+  restricted mode does not allow, `unlocks("feature")` for a feature the license may or
+  may not include. Both are methods of the `LicenseService`, which any module gets with
+  `require::<LicenseService>()`. For a trial, add `.with_trial_days(30)` to the
+  `LicenseConfig`.
+- **Settings.** The key is entered in `ui/src/Settings.svelte` (`LicensePanel`); the
+  `license_*` commands in `src-tauri/src/commands.rs` serve it, and the key is kept in
+  `license.json` in the data directory.
+
+See the [licensing guide](https://casoon.github.io/origin/docs/guides/licensing/) for
+the details.
+
+<!-- origin-kit: end -->
 ## Before you ship
 
 - Replace the placeholder icons in `src-tauri/icons` (`cargo tauri icon your-icon.png`).

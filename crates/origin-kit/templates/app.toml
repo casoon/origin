@@ -17,6 +17,9 @@ window_state = true
 
 [modules]
 example = true
+# origin-kit: if license
+license = true
+# origin-kit: end
 
 [security.windows]
 main = { profile = "standard-dashboard" }

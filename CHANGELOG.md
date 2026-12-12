@@ -10,6 +10,8 @@ together.
 
 ### Added
 
+- **CLI:** `origin new <slug> --license <tool>` scaffolds a licensable application: `origin-license` wired into the composition root (`src-tauri/src/license.rs` with the tool id and a public-key placeholder the app refuses to start with), the `license_*` commands, and a settings view with `LicensePanel`; without the flag the project is unchanged.
+- **Docs:** guide [Licensing](https://casoon.github.io/origin/docs/guides/licensing/) — from a `LicenseConfig` to a licensed application with `origin-license`, the application's behaviour, license server protocol v1 and testing.
 - **License:** `max_version` caps the application version a license covers; a newer version falls back to the trial and says why. `LicenseStatus.expires_in_days` and `LicensePanel` announce the end of a license. Details: [ADR-0037](https://github.com/casoon/origin/blob/main/adr/0037-license-validity-and-versions.md).
 
 ### Changed
