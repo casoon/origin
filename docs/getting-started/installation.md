@@ -40,6 +40,7 @@ binary, so there is nothing to clone and nothing to keep in sync by hand.
 | `--id` | reverse-DNS product id; defaults to `dev.local.<slug>` |
 | `--into` | parent directory for the new project; defaults to the current one |
 | `--local` | depend on the surrounding Origin checkout instead of the released crates |
+| `--license <tool>` | make the app licensable with `origin-license` under this tool id at the license server (lowercase letters, digits, hyphens); the public key is a placeholder to replace |
 
 The generated project depends on the `origin-*` crates and the `@casoon/origin-*` npm
 packages by registry version. Its own `xtask` is three lines, so the architecture rules

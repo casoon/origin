@@ -17,6 +17,10 @@ tauri-build = { workspace = true }
 [dependencies]
 origin-app = { workspace = true }
 origin-domain = { workspace = true }
+# origin-kit: if license
+origin-http = { workspace = true }
+origin-license = { workspace = true }
+# origin-kit: end
 origin-platform = { workspace = true }
 origin-settings = { workspace = true }
 origin-storage = { workspace = true }

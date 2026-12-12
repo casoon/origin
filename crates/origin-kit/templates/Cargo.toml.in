@@ -11,6 +11,10 @@ license = "MIT"
 [workspace.dependencies]
 origin-app = "__ORIGIN_SEMVER__"
 origin-domain = "__ORIGIN_SEMVER__"
+# origin-kit: if license
+origin-http = "__ORIGIN_SEMVER__"
+origin-license = "__ORIGIN_SEMVER__"
+# origin-kit: end
 origin-platform = "__ORIGIN_SEMVER__"
 origin-settings = "__ORIGIN_SEMVER__"
 origin-storage = "__ORIGIN_SEMVER__"

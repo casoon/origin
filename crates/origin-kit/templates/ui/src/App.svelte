@@ -3,6 +3,9 @@
   import { appInfo, OriginError, toOriginError, type AppInfo } from "@casoon/origin-client";
   import { greeting } from "./client";
   import { onMount } from "svelte";
+  // origin-kit: if license
+  import Settings from "./Settings.svelte";
+  // origin-kit: end
 
   let info = $state<AppInfo | null>(null);
   let message = $state<string | null>(null);
@@ -36,5 +39,8 @@
         description="Replace the example module in src-tauri/src/example.rs."
       />
     {/if}
+    <!-- origin-kit: if license -->
+    <Settings />
+    <!-- origin-kit: end -->
   </div>
 </AppShell>
