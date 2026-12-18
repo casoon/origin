@@ -8,6 +8,11 @@ together.
 
 ## [Unreleased]
 
+### Changed
+
+- **Pages:** the project site uses the current shared theme (0.30.2).
+
+
 ## [0.6.0] - 2026-12-12
 
 ### Added
