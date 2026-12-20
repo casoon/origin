@@ -10,7 +10,7 @@ together.
 
 ### Changed
 
-- **Pages:** the project site uses the current shared theme (0.30.2).
+- **Pages:** the project site uses the current shared theme (0.30.4).
 
 
 ## [0.6.0] - 2026-12-12
